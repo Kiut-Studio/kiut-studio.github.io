@@ -69,9 +69,6 @@ h1{font-family:var(--display);font-weight:700;font-size:46px;line-height:1;margi
 .felicidades h2{margin:0 0 6px;font-family:var(--display);font-size:28px;line-height:1.15;color:var(--rosa-osc)}
 .felicidades p{margin:6px 0;line-height:1.5;text-wrap:balance}
 details>summary{cursor:pointer;font-weight:700;list-style-position:inside;padding:8px 0}
-.notas{width:100%;border-collapse:collapse;text-align:left;font-size:14px}
-.notas td{padding:6px 4px;border-top:1px solid var(--sombra)}
-.notas td:last-child{text-align:right;font-family:var(--display);font-size:18px;font-weight:700}
 .titulo-sec{margin:8px 0 0;font-family:var(--display);font-size:22px;text-align:center}
 .cole>summary{font-family:var(--display);font-size:20px;text-align:center;background:var(--blanco);border-radius:18px;padding:12px;box-shadow:0 3px 0 var(--sombra)}
 .cole .materias{margin-top:12px}
@@ -91,10 +88,6 @@ details>summary{cursor:pointer;font-weight:700;list-style-position:inside;paddin
     <h2>🎓 ¡Felicidades, Sofi!</h2>
     <p><b>Terminaste el colegio.</b> Cada día de estudio valió la pena.</p>
     <p>Ahora empieza la Facu, rumbo a <b>Ingeniería en Sistemas</b>. Vamos paso a paso, y Dina te acompaña. 💗</p>
-    <details><summary>⭐ Ver mis notas finales</summary>
-      <p>Bachillerato Científico 2026 · 3.º curso<br><b>Promovida · promedio 4 · 63 puntos</b></p>
-      <table class="notas" id="notas"></table>
-    </details>
   </section>
   <h2 class="titulo-sec">🚀 Curso de admisión</h2>
   <div class="materias" id="cpa"></div>
@@ -107,10 +100,6 @@ details>summary{cursor:pointer;font-weight:700;list-style-position:inside;paddin
 <script>
 /* Las materias están en comun/materias.js */
 const MATERIAS = window.DINA_MATERIAS;
-
-/* notas finales (3.º curso, 2026) */
-const NOTAS = [["Lengua Castellana y Literatura",5],["Guaraní",4],["Lengua Extranjera",4],["Física",4],["Química",3],["Matemática",4],["Historia y Geografía",4],["Economía y Gestión",5],["Educación Física",5],["Orientación y Servicio Social",5],["Química (específico)",4],["Física (específico)",4],["Biología (específico)",4],["Metodología de la Investigación",4],["Proyecto Educativo",4]];
-document.getElementById("notas").innerHTML = NOTAS.map(([m,n])=>`<tr><td>${m}</td><td>${n}</td></tr>`).join("");
 
 function leer(clave){ try{ return JSON.parse(localStorage.getItem(clave)||"null"); }catch(_){ return null; } }
 function progreso(m){

@@ -4,7 +4,7 @@ Hub de estudio de Sofía, con los dibujos de los juegos de Dina. Cada materia vi
 
 No está enlazado desde la portada y tiene `noindex`. Se comparte solo por enlace.
 
-Desde diciembre de 2026 la portada tiene la felicitación por terminar el colegio (con las notas finales), el **curso de admisión** (`grupo:"cpa"` en `comun/materias.js`) y **Mi colegio** con las materias anteriores. El calendario de exámenes del colegio se quitó.
+Desde diciembre de 2026 la portada tiene la felicitación por terminar el colegio, el **curso de admisión** (`grupo:"cpa"` en `comun/materias.js`) y **Mi colegio** con las materias anteriores. El calendario de exámenes del colegio se quitó.
 
 | Materia | Carpeta | Estado |
 | --- | --- | --- |
