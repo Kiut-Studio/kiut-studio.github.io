@@ -107,7 +107,7 @@ function progreso(m){
   const fresas = Object.values(d.est||{}).reduce((a,b)=>a+b,0);
   const sim = d.simulacros && d.simulacros.length ? d.simulacros[d.simulacros.length-1].pct : null;
   const chips = [`🍓 ${fresas}/${m.temas*3} en temas`];
-  if(m.ej) chips.push(`📝 ${Object.values(d.ej||{}).filter(v=>v==="si").length}/${m.ej} ${m.ejNom}`);
+  if(m.ej) chips.push(`📝 ${Object.entries(d.ej||{}).filter(([k,v])=>v==="si" && !k.startsWith("mat-")).length}/${m.ej} ${m.ejNom}`);
   if(sim!=null) chips.push(`📋 último simulacro: ${sim}/100`);
   return `<div class="prog">${chips.map(c=>`<span>${c}</span>`).join("")}</div>`;
 }

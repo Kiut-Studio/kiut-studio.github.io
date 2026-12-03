@@ -95,6 +95,7 @@ details[open] .flecha{transform:rotate(90deg)}
 .ok-msg{font-weight:700;color:#1f7a52;margin:8px 0 0}
 .pie{text-align:center;font-size:12px;color:var(--tinta-suave);line-height:1.5;margin:4px 0 0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+a.btn{box-sizing:border-box}
 </style>
 <script src="../fisica-1/config.js"></script>
 <script src="../comun/nube.js"></script>
@@ -249,6 +250,33 @@ function materia(){
   if(!m || !d){ caja.innerHTML = `<section class="card"><p class="vacio">Todavía no hay nada guardado. Entrá a una materia y jugá una partida: acá vas a ver cómo te va.</p><a class="btn" href="../">Ir a las materias</a></section>`; return; }
   const temas = temasDe(d), sims = (d.simulacros||[]).slice(), ir = "../"+m.carpeta;
   let h = "";
+
+  /* avance del material */
+  if(m.avance){
+    const a=m.avance, marcados=Object.keys(d.ej||{});
+    const filas=[["Preguntas respondidas alguna vez", Object.keys(d.vistas||{}).length, a.preguntas],
+      ["Ejercicios de la clase hechos", marcados.filter(k=>k.startsWith("mat-")).length, a.material],
+      ["Tipos de práctica probados", marcados.filter(k=>!k.startsWith("mat-")).length, a.tipos]].map(([t,n,tot])=>[t,Math.min(n,tot),tot]);
+    const total=Math.round(100*filas.reduce((s,f)=>s+f[1]/f[2],0)/filas.length);
+    h += `<section class="card" id="avance"><h2>📚 Avance: ${esc(a.nom)} <small>${total}%</small></h2>` + filas.map(([t,n,tot])=>
+      `<div class="fila" style="--tc:${m.c}"><span>${t}</span><span>${n}/${tot}</span><div class="barra"><i style="width:${100*n/tot}%"></i></div></div>`).join("") + `</section>`;
+  }
+
+  /* puntos débiles: pocos aciertos, o bastante más lento que su promedio */
+  {
+    const t={}; let seg=0, n=0;
+    for(const v of Object.values(d.vistas||{})){ if(!v.b) continue; const x=t[v.b]||(t[v.b]={ok:0,tot:0,seg:0,n:0});
+      x.ok+=v.bien||0; x.tot+=(v.bien||0)+(v.mal||0); x.seg+=v.seg||0; x.n+=v.nseg||0; seg+=v.seg||0; n+=v.nseg||0; }
+    const prom = n ? seg/n : 0;
+    const flojos = Object.entries(t).filter(([,x])=>x.tot>=4).map(([k,x])=>({k, pct:Math.round(100*x.ok/x.tot), s:x.n>=4?x.seg/x.n:0}))
+      .map(x=>Object.assign(x,{lento:x.s>0 && x.s>prom*1.3})).filter(x=>x.pct<80||x.lento).sort((a,b)=>a.pct-b.pct).slice(0,3);
+    h += `<section class="card" id="debiles"><h2>🧩 Puntos débiles</h2>`;
+    if(!Object.values(t).some(x=>x.tot>=4)) h += `<p class="vacio">Respondé algunas preguntas más y acá van a aparecer.</p>`;
+    else if(!flojos.length) h += `<p class="vacio">¡Por ahora no hay temas flojos!</p>`;
+    else h += flojos.map(x=>`<p class="sub" style="margin-top:10px"><b>${esc((temas[x.k]||{}).nom||x.k)}</b><br>${x.pct}% bien${x.lento?` · tardás ${Math.round(x.s)} s por pregunta (tu promedio: ${Math.round(prom)} s)`:""}</p>
+      <a class="btn" href="${ir}${m.carpeta==="fisica-1/"?"":"#tema-"+x.k}">Repasar este tema</a>`).join("");
+    h += `</section>`;
+  }
 
   /* simulacros */
   h += `<section class="card"><h2>📋 Simulacros <small>${sims.length?sims.length+" hecho"+(sims.length>1?"s":""):""}</small></h2>`;

@@ -122,8 +122,9 @@ const SIM = M.simulacro || {total:20};
 const conProblemas = !!(SIM.problemas && SIM.problemas.length && TIPOS.length);
 
 /* una pregunta respondida: cuenta para que las falladas vuelvan más seguido y para el progreso */
-function marcarVista(p, bien){
+function marcarVista(p, bien, seg){
   const v = datos.vistas[p.id] || {bien:0,mal:0}; v[bien?"bien":"mal"]++; v.ultimaMal=!bien;
+  if(seg>0){ v.seg=(v.seg||0)+Math.min(seg,300); v.nseg=(v.nseg||0)+1; }   // para saber en qué temas tarda más
   v.b=p.b; v.q=p.q; v.c=p.o[0]; datos.vistas[p.id]=v;
 }
 /* simulacro terminado, con el detalle de cada pregunta (se ve después en Mi progreso) */
@@ -257,7 +258,7 @@ function responder(k){
   const p=P.qs[P.i], bien = k>=0 && P.ops[k].bien, dina=$("#dina");
   $("#tarj").querySelectorAll(".op").forEach((b,j)=>{ b.disabled=true; if(P.ops[j].bien) b.classList.add("bien"); else if(j===k) b.classList.add("mal"); });
   const crudo = (performance.now()-P.t0)/1000, seg = Math.round(crudo);
-  marcarVista(p, bien); if(window.Nube) Nube.sumarTiempo(datos, crudo); guardar();
+  marcarVista(p, bien, crudo); if(window.Nube) Nube.sumarTiempo(datos, crudo); guardar();
   P.res.push({p,bien,elegida:k>=0?P.ops[k].txt:null,seg});
   $("#dots").querySelectorAll("i")[P.i].classList.add(bien?"ok":"no");
   if(bien){
@@ -564,7 +565,7 @@ function corregirTeoria(){
   S.parte="c";
   const ok=S.teoria.filter(x=>x.elegida>=0 && x.ops[x.elegida].bien).length;
   S.okT=ok;
-  S.teoria.forEach(x=>marcarVista(x.p, x.elegida>=0 && x.ops[x.elegida].bien)); guardar();
+  S.teoria.forEach(x=>marcarVista(x.p, x.elegida>=0 && x.ops[x.elegida].bien, x.seg)); guardar();
   const maxT = S.probs.length ? 40 : 100;
   app.innerHTML = `<div class="cab-ej"><span></span><h2>Corrección</h2>${AA_BTN}</div>
     ${S.seAcabo?`<p class="aviso">⏱ Se terminó el tiempo. Corregimos lo que hiciste.</p>`:""}
@@ -680,8 +681,10 @@ if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWo
 /* arranque: "#falladas" abre directo el repaso de las más falladas (botón de Mi progreso) */
 function arrancar(){
   const f = location.hash==="#falladas" ? masFalladas(10) : [];
+  const tema = location.hash.startsWith("#tema-") ? location.hash.slice(6) : "";   // "Repasar este tema" de Mi progreso
   history.replaceState(null,"",location.pathname);
-  if(f.length) empezar("mix", f); else menu();
+  if(TEMAS[tema]) empezar(tema);
+  else if(f.length) empezar("mix", f); else menu();
 }
 arrancar();
 reenviar();
