@@ -64,34 +64,17 @@ h1{font-family:var(--display);font-weight:700;font-size:46px;line-height:1;margi
 .progreso p{margin:3px 0 0;font-size:14px;font-weight:700;color:var(--tinta-suave)}
 .progreso .fl{margin-left:auto;font-size:22px;color:var(--rosa-osc);font-weight:700}
 .pie{text-align:center;font-size:12px;color:var(--tinta-suave);line-height:1.5;margin:6px 0 0}
-/* ---------- exámenes ---------- */
-.examenes{background:var(--blanco);border-radius:22px;padding:14px 14px 10px;box-shadow:0 5px 0 var(--sombra)}
-.examenes h2{margin:0 0 4px;font-family:var(--display);font-size:22px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.examenes h2 small{font-family:var(--texto);font-size:13px;color:var(--tinta-suave);font-weight:700}
-.ex{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--crema)}
-.ex:first-of-type{border-top:0}
-.ex .dia{flex:none;width:52px;text-align:center;border-radius:14px;background:var(--crema);padding:5px 0;font-weight:700;line-height:1.1;cursor:pointer;border:0;font:inherit;color:inherit}
-.ex .dia b{display:block;font-family:var(--display);font-size:19px}
-.ex .dia span{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--tinta-suave)}
-.ex .dia.sin b{font-size:15px}
-.ex.pronto .dia{background:var(--rosa);color:var(--blanco)}
-.ex.pronto .dia span{color:var(--blanco)}
-.ex.pasada .dia{background:#fff4e0}
-.ex .tx{flex:1;min-width:0}
-.ex .tx strong{display:block;font-size:16px;line-height:1.2}
-.ex .tx em{display:block;font-style:normal;font-size:13px;font-weight:700;color:var(--tinta-suave);margin-top:2px}
-.ex.pasada .tx em{color:#b07c0c}
-.ex .tx a{color:var(--rosa-osc);font-weight:700;font-size:13px;text-decoration:none}
-.ex .ok{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--sombra);background:var(--blanco);font-size:18px;cursor:pointer;color:var(--tinta-suave)}
-.ex .ok:focus-visible,.ex .dia:focus-visible,.mas-ex:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
-.ex.hecho .ok{background:#2fae78;border-color:#2fae78;color:var(--blanco)}
-.ex.hecho .tx strong{text-decoration:line-through;text-decoration-thickness:2px;color:var(--tinta-suave)}
-.ex input[type=date]{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
-.mas-ex{display:block;width:100%;margin-top:4px;padding:8px;border:0;background:none;font:inherit;font-weight:700;color:var(--rosa-osc);cursor:pointer}
-.rendidos{margin-top:4px;border-top:2px dashed var(--crema);padding-top:6px}
-.rendidos summary{cursor:pointer;font-weight:700;color:var(--tinta-suave);padding:6px 0;list-style-position:inside}
-.prox{margin:0;font-weight:700;font-size:15px}
-.ayuda-ex{font-size:12.5px;color:var(--tinta-suave);font-weight:700;margin:2px 0 4px}
+/* ---------- felicitación y secciones ---------- */
+.felicidades{background:var(--blanco);border-radius:22px;padding:18px 16px;box-shadow:0 5px 0 var(--sombra);text-align:center;border:3px solid #ffc83d}
+.felicidades h2{margin:0 0 6px;font-family:var(--display);font-size:28px;line-height:1.15;color:var(--rosa-osc)}
+.felicidades p{margin:6px 0;line-height:1.5;text-wrap:balance}
+details>summary{cursor:pointer;font-weight:700;list-style-position:inside;padding:8px 0}
+.notas{width:100%;border-collapse:collapse;text-align:left;font-size:14px}
+.notas td{padding:6px 4px;border-top:1px solid var(--sombra)}
+.notas td:last-child{text-align:right;font-family:var(--display);font-size:18px;font-weight:700}
+.titulo-sec{margin:8px 0 0;font-family:var(--display);font-size:22px;text-align:center}
+.cole>summary{font-family:var(--display);font-size:20px;text-align:center;background:var(--blanco);border-radius:18px;padding:12px;box-shadow:0 3px 0 var(--sombra)}
+.cole .materias{margin-top:12px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <!-- misma planilla de Google que las materias -->
@@ -102,11 +85,21 @@ h1{font-family:var(--display);font-weight:700;font-size:46px;line-height:1;margi
 <body>
 <main class="app">
   <h1>Dina Estudia</h1>
-  <p class="hola" id="hola">¿Qué vamos a estudiar hoy?</p>
+  <p class="hola" id="hola">¡Hola, Sofi!</p>
   <div class="duo"><img src="fisica-1/assets/sofi.webp" alt="Sofi"><img class="d" src="fisica-1/assets/dina_corre.webp" alt="Dina"></div>
-  <section class="examenes" id="examenes" aria-label="Exámenes"></section>
+  <section class="felicidades" aria-label="Felicitación">
+    <h2>🎓 ¡Felicidades, Sofi!</h2>
+    <p><b>Terminaste el colegio.</b> Cada día de estudio valió la pena.</p>
+    <p>Ahora empieza la Facu, rumbo a <b>Ingeniería en Sistemas</b>. Vamos paso a paso, y Dina te acompaña. 💗</p>
+    <details><summary>⭐ Ver mis notas finales</summary>
+      <p>Bachillerato Científico 2026 · 3.º curso<br><b>Promovida · promedio 4 · 63 puntos</b></p>
+      <table class="notas" id="notas"></table>
+    </details>
+  </section>
+  <h2 class="titulo-sec">🚀 Curso de admisión</h2>
+  <div class="materias" id="cpa"></div>
   <a class="progreso" href="progreso/"><span class="ic">📈</span><span><h2>Mi progreso</h2><p id="resProg">Simulacros, temas y días de estudio</p></span><span class="fl">→</span></a>
-  <div class="materias" id="materias"></div>
+  <details class="cole"><summary>🎒 Mi colegio</summary><div class="materias" id="materias"></div></details>
   <div class="chips" id="chips"></div>
   <p class="ayuda" id="ayudaInst" hidden></p>
   <p class="pie">Dibujos de Sofía · Kiut Studio</p>
@@ -114,6 +107,10 @@ h1{font-family:var(--display);font-weight:700;font-size:46px;line-height:1;margi
 <script>
 /* Las materias están en comun/materias.js */
 const MATERIAS = window.DINA_MATERIAS;
+
+/* notas finales (3.º curso, 2026) */
+const NOTAS = [["Lengua Castellana y Literatura",5],["Guaraní",4],["Lengua Extranjera",4],["Física",4],["Química",3],["Matemática",4],["Historia y Geografía",4],["Economía y Gestión",5],["Educación Física",5],["Orientación y Servicio Social",5],["Química (específico)",4],["Física (específico)",4],["Biología (específico)",4],["Metodología de la Investigación",4],["Proyecto Educativo",4]];
+document.getElementById("notas").innerHTML = NOTAS.map(([m,n])=>`<tr><td>${m}</td><td>${n}</td></tr>`).join("");
 
 function leer(clave){ try{ return JSON.parse(localStorage.getItem(clave)||"null"); }catch(_){ return null; } }
 function progreso(m){
@@ -127,11 +124,11 @@ function progreso(m){
 }
 let f = null;
 function pintarMaterias(){
-  document.getElementById("materias").innerHTML = MATERIAS.map(m=> m.pronto
-    ? `<div class="materia pronto" aria-disabled="true"><span class="ic">${m.ic}</span><span class="tx"><h2>${m.nom}</h2><p>${m.sub}</p></span></div>`
-    : `<a class="materia" href="${m.carpeta}" style="--c:${m.c};--s:${m.s}"><span class="ic">${m.ic}</span><span class="tx"><h2>${m.nom}</h2><p>${m.sub}</p>${progreso(m)}</span></a>`).join("");
+  const tarjeta = m => `<a class="materia" href="${m.carpeta}" style="--c:${m.c};--s:${m.s}"><span class="ic">${m.ic}</span><span class="tx"><h2>${m.nom}</h2><p>${m.sub}</p>${progreso(m)}</span></a>`;
+  document.getElementById("cpa").innerHTML = MATERIAS.filter(m=>m.grupo==="cpa").map(tarjeta).join("");
+  document.getElementById("materias").innerHTML = MATERIAS.filter(m=>!m.grupo).map(tarjeta).join("");
   f = MATERIAS.map(m=>m.clave&&leer(m.clave)).find(d=>d&&d.nombre);
-  if(f && f.nombre) document.getElementById("hola").textContent = `¡Hola, ${f.nombre}! ¿Qué vamos a estudiar hoy?`;
+  if(f && f.nombre) document.getElementById("hola").textContent = `¡Hola, ${f.nombre}!`;
   // racha de días seguidos estudiando (cualquier materia)
   const dias = new Set(); MATERIAS.forEach(m=>{ const d=m.clave&&leer(m.clave); if(d&&d.dias) Object.keys(d.dias).forEach(k=>dias.add(k)); });
   let racha=0; const x=new Date(); const k=()=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
@@ -142,110 +139,10 @@ function pintarMaterias(){
 pintarMaterias();
 
 
-/* =====================  EXÁMENES  =====================
-   Calendario de la Prueba Global (segunda etapa, 3.º curso). f = fecha (AAAA-MM-DD) o null si está por confirmar.
-   Sofi marca los que ya rindió y puede cambiar la fecha si se posterga. Se guarda en el teléfono
-   (dinaEstudia.examenes) y se anota en la planilla (pestaña Exámenes). */
-const EXAMENES = [
-  {id:"edfis",   nom:"Educación Física",     f:"2026-10-20"},
-  {id:"ingles",  nom:"Inglés",               f:"2026-10-21"},
-  {id:"feria",   nom:"Feria Científica",     f:"2026-10-22"},
-  {id:"quim2",   nom:"Química II",           f:"2026-10-23"},
-  {id:"mate",    nom:"Matemática",           f:"2026-10-26"},
-  {id:"historia",nom:"Historia y Geografía", f:null, nota:"No la pudiste rendir: fecha a confirmar", app:"historia/"},
-  {id:"orient",  nom:"Orientación",          f:null, nota:"No la pudiste rendir: fecha a confirmar", app:"orientacion/"},
-  {id:"econ",    nom:"Economía y Gestión",   f:"2026-10-29"},
-  {id:"fis1",    nom:"Física I",             f:"2026-11-13", nota:"Ya están los 3 ejercicios que mostró el profe", app:"fisica-1/#examen"},
-  {id:"quim1",   nom:"Química I",            f:"2026-11-02", app:"quimica-1/"},
-  {id:"bio",     nom:"Biología",             f:"2026-11-03", app:"biologia/"},
-  {id:"lit",     nom:"Literatura Castellana",f:"2026-11-04"},
-  {id:"guarani", nom:"Guaraní",              f:"2026-11-05", app:"guarani/"},
-  {id:"fis2",    nom:"Física II",            f:"2026-11-06"},
-  {id:"optativo",nom:"Plan Optativo",        f:"2026-11-09"},
-  {id:"defensa", nom:"Defensa de proyectos", f:"2026-11-17", nota:"Martes 17 o miércoles 18"}
-];
-const CLAVE_EX = "dinaEstudia.examenes";
-let estEx = leer(CLAVE_EX) || {};
-function guardarEx(){ try{ localStorage.setItem(CLAVE_EX, JSON.stringify(estEx)); }catch(_){} if(window.Nube) Nube.subir("dinaExamenes.v1", {tipo:"examenes", ex:estEx}, true); }
-const DIAS = ["dom","lun","mar","mié","jue","vie","sáb"];
-function fechaDe(e){ const x=estEx[e.id]; return (x && x.f!==undefined) ? x.f : e.f; }
-function rendido(e){ return !!(estEx[e.id] && estEx[e.id].r); }
-function aFecha(t){ const [a,m,d]=t.split("-").map(Number); return new Date(a,m-1,d); }
-function faltan(t){ const h=new Date(); h.setHours(0,0,0,0); return Math.round((aFecha(t)-h)/86400000); }
-function cuando(n){ return n===0?"¡Hoy!":n===1?"Mañana":n>1?`En ${n} días`:"Ya pasó la fecha: ¿la rendiste?"; }
-let verTodos=false;
-function filaEx(e){
-  const f=fechaDe(e), r=rendido(e), n=f?faltan(f):null;
-  const cl = r?"hecho":f==null?"":n<0?"pasada":n<=3?"pronto":"";
-  const d = f ? `<b>${aFecha(f).getDate()}/${aFecha(f).getMonth()+1}</b><span>${DIAS[aFecha(f).getDay()]}</span>` : `<b>?</b><span>fecha</span>`;
-  const sub = r ? "Rendido ✓" : f==null ? (e.nota||"Fecha a confirmar") : cuando(n)+(e.nota&&n>=0?" · "+e.nota:"");
-  return `<div class="ex ${cl}" data-id="${e.id}">
-    <button class="dia ${f?"":"sin"}" data-fecha="${e.id}" aria-label="Cambiar la fecha de ${e.nom}">${d}</button>
-    <input type="date" id="fd-${e.id}" value="${f||""}" tabindex="-1" aria-hidden="true">
-    <span class="tx"><strong>${e.nom}</strong><em>${sub}</em>${e.app&&!r?`<a href="${e.app}">Estudiar con Dina →</a>`:""}</span>
-    <button class="ok" data-ok="${e.id}" aria-pressed="${r}" aria-label="${r?"Desmarcar":"Marcar"} ${e.nom} como rendido">${r?"✓":""}</button></div>`;
-}
-function examenes(){
-  const pend = EXAMENES.filter(e=>!rendido(e)), hechos = EXAMENES.filter(rendido);
-  const orden = e => { const f=fechaDe(e); if(!f) return 1e9; const n=faltan(f); return n<0 ? -1e6+n : n; };
-  pend.sort((a,b)=>orden(a)-orden(b));
-  const vis = verTodos ? pend : pend.slice(0,5);
-  const prox = pend.find(e=>{ const f=fechaDe(e); return f && faltan(f)>=0; });
-  let h = `<h2>Exámenes</h2>${prox?`<p class="prox">Próximo: <b>${prox.nom}</b>, ${cuando(faltan(fechaDe(prox))).toLowerCase()}</p>`:""}
-    <p class="ayuda-ex">Tocá ○ cuando rindas. Tocá la fecha para cambiarla.</p>`;
-  h += vis.map(filaEx).join("") || `<p class="ayuda-ex">¡No queda ningún examen! 🎉</p>`;
-  if(pend.length>5) h += `<button class="mas-ex" id="masEx">${verTodos?"Ver menos":`Ver todos (${pend.length})`}</button>`;
-  if(hechos.length) h += `<details class="rendidos"><summary>Rendidos (${hechos.length})</summary>${hechos.map(filaEx).join("")}</details>`;
-  const caja=document.getElementById("examenes"), abierto = caja.querySelector("details[open]");
-  caja.innerHTML = h;
-  if(abierto && caja.querySelector("details")) caja.querySelector("details").open = true;
-  caja.querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>{
-    const e=EXAMENES.find(x=>x.id===b.dataset.ok), r=!rendido(e);
-    estEx[e.id]=Object.assign(estEx[e.id]||{}, {r, cuando:new Date().toISOString()}); guardarEx();
-    anotarEx({tipo:"examen", materia:e.nom, fechaExamen:fechaDe(e)||"", estado:r?"rendido":"pendiente"});
-    examenes();
-  });
-  caja.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>{
-    const i=document.getElementById("fd-"+b.dataset.fecha);
-    try{ if(i.showPicker){ i.showPicker(); return; } }catch(_){}
-    i.style.pointerEvents="auto"; i.focus(); i.click();
-  });
-  caja.querySelectorAll("input[type=date]").forEach(i=>i.onchange=()=>{
-    const id=i.id.slice(3), e=EXAMENES.find(x=>x.id===id); if(!i.value) return;
-    estEx[id]=Object.assign(estEx[id]||{}, {f:i.value, cuando:new Date().toISOString()}); guardarEx();
-    anotarEx({tipo:"examen", materia:e.nom, fechaExamen:i.value, estado:"fecha nueva"});
-    examenes();
-  });
-  if(document.getElementById("masEx")) document.getElementById("masEx").onclick=()=>{ verTodos=!verTodos; examenes(); };
-}
-/* Anotar en la planilla (si no hay internet, queda en cola) */
-const HOJA=(window.HOJA_URL||"").trim(), CLAVE_COLA="dinaEstudia.cola";
-let enviando=false;
-async function anotarEx(d){
-  if(!HOJA) return;
-  d.nombre=(f&&f.nombre)||"Sofi"; d.cuando=new Date().toISOString();
-  const cola=leer(CLAVE_COLA)||[]; cola.push(d); try{ localStorage.setItem(CLAVE_COLA, JSON.stringify(cola.slice(-100))); }catch(_){}
-  reenviarEx();
-}
-async function reenviarEx(){
-  if(!HOJA || enviando) return; enviando=true;
-  try{ let cola=leer(CLAVE_COLA)||[];
-    while(cola.length){ let ok=false; try{ const r=await fetch(HOJA,{method:"POST",body:JSON.stringify(cola[0])}); ok=!!(await r.json()); }catch(_){}
-      if(!ok) break; cola.shift(); try{ localStorage.setItem(CLAVE_COLA, JSON.stringify(cola)); }catch(_){} } }
-  finally{ enviando=false; }
-}
-examenes(); reenviarEx();
-
-/* Copia en la nube: materias y calendario. Si llega algo nuevo (otro teléfono, datos borrados), se vuelve a pintar. */
+/* Copia en la nube: si llega algo nuevo (otro teléfono, datos borrados), se vuelve a pintar. */
 (async()=>{
   if(!window.Nube) return;
-  const cambio = await Nube.sincronizarTodo(MATERIAS.filter(m=>m.clave).map(m=>m.clave));
-  const n = await Nube.bajar(); if(!n) return;
-  const remoto = (n["dinaExamenes.v1"]||{}).ex||{}; let c=false;
-  for(const id in remoto){ const a=estEx[id], b=remoto[id]; if(!a || (b.cuando||"")>(a.cuando||"")){ estEx[id]=b; c=true; } }
-  if(c){ try{ localStorage.setItem(CLAVE_EX, JSON.stringify(estEx)); }catch(_){} examenes(); }
-  if(JSON.stringify(remoto)!==JSON.stringify(estEx)) Nube.subir("dinaExamenes.v1", {tipo:"examenes", ex:estEx}, true);
-  if(cambio) pintarMaterias();
+  if(await Nube.sincronizarTodo(MATERIAS.filter(m=>m.clave).map(m=>m.clave))) pintarMaterias();
 })();
 
 /* Instalar como app (una sola app con todas las materias) */

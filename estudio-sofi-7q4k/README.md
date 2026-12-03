@@ -4,17 +4,17 @@ Hub de estudio de Sofía, con los dibujos de los juegos de Dina. Cada materia vi
 
 No está enlazado desde la portada y tiene `noindex`. Se comparte solo por enlace.
 
+Desde diciembre de 2026 la portada tiene la felicitación por terminar el colegio (con las notas finales), el **curso de admisión** (`grupo:"cpa"` en `comun/materias.js`) y **Mi colegio** con las materias anteriores. El calendario de exámenes del colegio se quitó.
+
 | Materia | Carpeta | Estado |
 | --- | --- | --- |
+| Aritmética y Álgebra (admisión, clase 1) | `aritmetica/` | Lista |
 | Química I (pH, soluciones, concentración, molaridad) | `quimica-1/` | Lista |
 | Biología (herencia y genética) | `biologia/` | Lista |
 | Física 1 (electrostática) | `fisica-1/` | Lista |
 | Historia y Geografía | `historia/` | Lista |
 | Orientación | `orientacion/` | Lista |
 | Física 2 | — | Próximamente |
-
-## Calendario de exámenes
-El hub muestra las fechas de la Prueba Global (`EXAMENES` en `index.html`). Sofi marca los que rindió y puede cambiar una fecha tocándola. Se guarda en el teléfono (`dinaEstudia.examenes`) y se anota en la pestaña **Exámenes** de la planilla.
 
 ## Motor común
 Química I, Biología, Historia y Orientación usan `comun/motor.js` y `comun/estilo.css`. Cada carpeta tiene solo un `index.html` corto y un `datos.js` con `window.MATERIA`: temas, banco de preguntas (la primera opción es la correcta), resumen, ejercicios generados (opcional) y simulacro. Los dibujos se toman de `fisica-1/assets/` y la planilla de `fisica-1/config.js`. Física 1 sigue con su propio archivo.
@@ -23,7 +23,7 @@ Cada envío a la planilla lleva `materia`; `fisica-1/hoja/Codigo.gs` la anota en
 
 ## Agregar una materia
 1. Lo más simple: copiar `orientacion/` y cambiar `datos.js` (otra `clave` de guardado). Para algo con cuentas y dibujos propios, copiar `fisica-1/`.
-2. En `index.html` del hub, sumar la materia al arreglo `MATERIAS` (carpeta, nombre, ícono, colores y la clave de guardado para mostrar el progreso).
+2. En `comun/materias.js`, sumar la materia (carpeta, nombre, ícono, colores y la clave de guardado para mostrar el progreso).
 3. Sumar sus archivos a `BASE` en `sw.js` y subir el número de la caché (`dina-estudia-vN`).
 
 ## Copia sin conexión

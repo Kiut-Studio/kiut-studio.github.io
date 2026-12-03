@@ -156,6 +156,8 @@ function menu(){
   h += `<button class="btn sim" id="sim"><span class="nom">📋 Simulacro de examen<small>${conProblemas?"teoría + problemas, con tiempo":SIM.total+" preguntas, con tiempo"}</small></span><span class="der">${ultSim?"último: "+ultSim.pct+"/100":""}</span></button>`;
   if(TIPOS.length){ const bien=TIPOS.filter(t=>datos.ej[t.id]==="si").length;
     h += `<button class="btn ej" id="ejs"><span class="nom">✏️ ${M.ejercicios.titulo}<small>${M.ejercicios.sub}</small></span><span class="der">${bien}/${TIPOS.length} ✓</span></button>`; }
+  if(M.material){ const its=M.material.grupos.flatMap(g=>g.items), n=its.filter(x=>datos.ej["mat-"+x.id]==="si").length;
+    h += `<button class="btn tex" id="mat"><span class="nom">📝 ${M.material.titulo}<small>${M.material.sub}</small></span><span class="der">${n}/${its.length} ✓</span></button>`; }
   h += `<button class="btn res" id="res"><span class="nom">📖 Resumen<small>${M.resumenSub||"lo más importante del cuaderno"}</small></span></button>`;
   if(M.textos) h += `<button class="btn tex" id="tex"><span class="nom">📚 Textos para leer<small>${M.textosSub||"con guía, vocabulario y tus fotos"}</small></span></button>`;
   h += `</div>
@@ -171,6 +173,7 @@ function menu(){
   $("#mudo").onclick=()=>{ datos.mudo=!datos.mudo; guardar(); menu(); };
   if($("#ejs")) $("#ejs").onclick=listaEj;
   $("#res").onclick=resumen;
+  if($("#mat")) $("#mat").onclick=()=>listaMaterial();
   if($("#tex")) $("#tex").onclick=listaTextos;
   $("#sim").onclick=simulacro;
   if($("#instalar")) $("#instalar").onclick=instalar;
@@ -397,6 +400,39 @@ function resumen(){
   });
   app.innerHTML = h; window.scrollTo(0,0);
   $("#volver").onclick=menu;
+}
+
+/* ---------- ejercicios fijos del material ----------
+   M.material: {titulo, sub, grupos:[{titulo, items:[{id, q, r}]}]}   se marcan en datos.ej como "mat-<id>" */
+function listaMaterial(y){
+  pararReloj(); P=null;
+  let h = `<div class="cab-ej"><button class="redondo" id="volver" aria-label="Volver al menú">←</button><h2>${M.material.titulo}</h2>${AA_BTN}</div>
+    <p class="ayuda" style="text-align:left;margin:4px 0 0">Primero resolvé en el cuaderno. Después mirá la respuesta.</p>`;
+  const its=[];
+  M.material.grupos.forEach(g=>{ h+=`<div class="nivel">${F(g.titulo)}</div>`;
+    g.items.forEach(x=>{ const st=datos.ej["mat-"+x.id];
+      h+=`<button class="ej-item" data-i="${its.length}"><span class="n">${its.length+1}</span><span class="t">${F(x.q.split("\n")[0])}</span><span class="st">${st?ICONO[st]:"›"}</span></button>`; its.push(x); }); });
+  app.innerHTML = h; window.scrollTo(0,y||0);
+  $("#volver").onclick=menu;
+  app.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>verMaterial(its[+b.dataset.i], window.scrollY));
+}
+function verMaterial(x,y){
+  app.innerHTML = `<div class="cab-ej"><button class="redondo" id="volver" aria-label="Volver a la lista">←</button><h2>${M.material.titulo}</h2>${AA_BTN}</div>
+    <div class="tarjeta"><p class="enun" style="margin-top:0">${F(x.q)}</p><div class="papel">📝 Resolvé en el cuaderno.</div>
+      <div class="pasos" id="pasos"></div><button class="sig" id="mas">Ver la respuesta</button><div id="fin"></div></div>`;
+  window.scrollTo(0,0);
+  $("#volver").onclick=()=>listaMaterial(y);
+  $("#mas").onclick=()=>{
+    $("#pasos").innerHTML=`<div class="paso final"><b>Respuesta</b>${F(x.r)}</div>`; $("#mas").hidden=true;
+    $("#fin").innerHTML=`<p class="preg" style="font-size:17px">¿Pudiste resolver?</p><div class="tal">
+      <button data-r="si">✅ Sí</button><button data-r="masomenos">🟡 Más o menos</button><button data-r="no">❌ No</button></div>`;
+    $("#fin").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{
+      const r=b.dataset.r, id="mat-"+x.id; datos.ej[id]=r; if(window.Nube) Nube.ejercicio(datos, {f:Date.now(), id, nom:M.material.titulo, r}); guardar(true);
+      anotar({tipo:"ejercicio", id, nivel:conMateria(M.material.titulo), ejercicio:x.q.split("\n")[0], resultado:{si:"Sí",masomenos:"Más o menos",no:"No"}[r], enunciado:x.q, respuesta:x.r});
+      if(r==="si") sBien();
+      $("#fin").innerHTML=`<p class="anotado">${r==="si"?"¡Muy bien! ":""}Anotado ${ICONO[r]}</p>`;
+    });
+  };
 }
 
 /* ---------- ejercicios generados (cruzamientos, etc.) ---------- */
