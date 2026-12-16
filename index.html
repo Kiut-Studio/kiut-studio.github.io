@@ -61,6 +61,12 @@ h1 em{font-style:normal;color:var(--rosa)}
   display:flex;flex-direction:column;overflow:hidden;min-width:0}
 .juego.beat{--c:var(--vio);--c-osc:var(--vio-osc);--c-cl:var(--vio-cl)}
 .juego.michis{--c:var(--men);--c-osc:var(--men-osc);--c-cl:var(--men-cl)}
+.juego.pocket{--c:#2b86c5;--c-osc:#1b628f;--c-cl:#d9efff}
+.pocket .vista{display:flex;justify-content:center;align-items:flex-start;gap:14px;padding-top:18px;background:linear-gradient(160deg,#8fd3f4,var(--c-cl))}
+.pocket .vista img{width:118px;border-radius:16px;border:3px solid var(--tinta);box-shadow:3px 3px 0 var(--tinta)}
+.pocket .vista img:first-child{transform:rotate(-5deg) translateY(10px)}
+.pocket .vista img:last-child{transform:rotate(4deg)}
+.botones{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px}
 .vista{height:210px;background:var(--c-cl);position:relative;overflow:hidden;border-bottom:3px solid var(--tinta)}
 .vista img{display:block}
 .run .vista img,.michis .vista img{width:100%;height:100%;object-fit:cover;object-position:center 60%}
@@ -109,7 +115,7 @@ footer b{color:var(--tinta)}
   .especial{grid-template-columns:1fr}
   .especial::before,.especial::after{top:auto;bottom:38%}
   .vista{height:180px}
-  .beat .vista img{width:100px}
+  .beat .vista img,.pocket .vista img{width:100px}
   h2{font-size:36px}
 }
 </style>
@@ -157,6 +163,19 @@ footer b{color:var(--tinta)}
       <a class="jugar" href="https://kiut-studio.github.io/cuidamichis/">▶ Jugar</a>
     </div>
   </article>
+
+  <article class="juego pocket">
+    <div class="vista"><img src="img/kiut-pocket-camina.webp" alt="Partida de Kiut Pocket: la criatura camina por el Bosque viejo" loading="lazy"><img src="img/kiut-pocket-nace.webp" alt="Kiut Pocket: una criatura recién salida del huevo" loading="lazy"></div>
+    <div class="cuerpo">
+      <div class="titulo"><img src="img/kiut-pocket-icon.png" alt=""><div><h2>Kiut Pocket</h2><p class="tipo">Caminá con tu criatura · en prueba</p></div></div>
+      <p class="desc">Tus pasos hacen nacer un huevo y avanzar por tres zonas. Peleá, entrená, dale de comer y retá a tus amigos. En Android cuenta los pasos solo; en iPhone los anotás desde Salud.</p>
+      <ul class="chips"><li>🥚 Criatura al azar</li><li>👟 Cuenta tus pasos</li><li>⚔️ Retos</li></ul>
+      <div class="botones">
+        <a class="jugar" href="kiut-pocket/kiut-pocket-0.10.apk" download>⬇ Android (APK)</a>
+        <a class="jugar" href="kiut-pocket/">▶ Web / iPhone</a>
+      </div>
+    </div>
+  </article>
 </section>
 
 <section class="especial" aria-label="Especial">
@@ -176,7 +195,7 @@ footer b{color:var(--tinta)}
 </div>
 
 <footer>
-  <span><b>Dibujos, personajes, animación y logo:</b> Sofía ©. Todos los derechos reservados.</span>
+  <span><b>Dibujos, personajes, animación y logo:</b> Sofía ©. Todos los derechos reservados. Las criaturas de Kiut Pocket son bocetos provisorios hechos con IA.</span>
   <span><b>Programación:</b> Leandro. Hecho con cariño en Paraguay por <b>Kiut Studio</b>.</span>
 </footer>
 
