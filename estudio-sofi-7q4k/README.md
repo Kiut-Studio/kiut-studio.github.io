@@ -9,6 +9,7 @@ Desde diciembre de 2026 la portada tiene la felicitación por terminar el colegi
 | Materia | Carpeta | Estado |
 | --- | --- | --- |
 | Aritmética y Álgebra (admisión, clase 1) | `aritmetica/` | Lista |
+| Física (admisión, Cinemática) | `fisica-cpa/` | Lista |
 | Química I (pH, soluciones, concentración, molaridad) | `quimica-1/` | Lista |
 | Biología (herencia y genética) | `biologia/` | Lista |
 | Física 1 (electrostática) | `fisica-1/` | Lista |
