@@ -1,8 +1,27 @@
 {
- "versionCode": 14,
- "version": "0.14",
- "apk": "kiut-temas-0.14.apk",
+ "versionCode": 15,
+ "version": "0.15",
+ "apk": "kiut-temas-0.15.apk",
  "novedades": [
+  {
+   "v": "0.15",
+   "fecha": "diciembre 2026",
+   "titulo": "Usalo con tu inicio de siempre",
+   "items": [
+    [
+     "🖼",
+     "Poné el fondo de tu tema en el teléfono."
+    ],
+    [
+     "➕",
+     "Widgets para tu inicio: mascota, cuenta regresiva, reloj, calendario y fotos."
+    ],
+    [
+     "🎄",
+     "Escena nueva: Nochebuena."
+    ]
+   ]
+  },
   {
    "v": "0.14",
    "fecha": "diciembre 2026",
