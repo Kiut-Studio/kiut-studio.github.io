@@ -67,6 +67,10 @@ h1 em{font-style:normal;color:var(--rosa)}
 .pocket .vista img:first-child{transform:rotate(-5deg) translateY(10px)}
 .pocket .vista img:last-child{transform:rotate(4deg)}
 .botones{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px}
+.nov summary{cursor:pointer;font-weight:500;color:var(--c-osc);text-decoration:underline;font-size:15px}
+.nov-lista{margin-top:8px;max-height:260px;overflow:auto;background:var(--c-cl);border-radius:14px;padding:4px 14px;font-size:14px}
+.nov-lista h3{margin:10px 0 4px;font:600 15px var(--ui)}
+.nov-lista p{margin:4px 0}
 .vista{height:210px;background:var(--c-cl);position:relative;overflow:hidden;border-bottom:3px solid var(--tinta)}
 .vista img{display:block}
 .run .vista img,.michis .vista img{width:100%;height:100%;object-fit:cover;object-position:center 60%}
@@ -170,7 +174,7 @@ footer b{color:var(--tinta)}
       <div class="titulo"><img src="img/kiut-pocket-icon.png" alt=""><div><h2>Kiut Pocket</h2><p class="tipo">Caminá con tu criatura · en prueba</p></div></div>
       <p class="desc">Tus pasos hacen nacer un huevo y avanzar por tres zonas. Peleá, entrená, dale de comer y retá a tus amigos. En Android cuenta los pasos solo; en iPhone los anotás desde Salud.</p>
       <ul class="chips"><li>🥚 Criatura al azar</li><li>👟 Cuenta tus pasos</li><li>⚔️ Retos</li></ul>
-      <p class="tuyo"><a href="kiut-pocket/#novedades">📣 Versión 0.11 · ver novedades</a></p>
+      <details class="nov" id="novPocket"><summary>📣 Versión 0.11 · ver novedades</summary><div class="nov-lista">Cargando…</div></details>
       <div class="botones">
         <a class="jugar" href="kiut-pocket/kiut-pocket-0.11.apk" download>⬇ Android (APK)</a>
         <a class="jugar" href="kiut-pocket/">▶ Web / iPhone</a>
@@ -205,6 +209,19 @@ footer b{color:var(--tinta)}
 // Lee el progreso de los juegos (mismo sitio). Si no hay nada o el navegador no deja, no se muestra.
 function leer(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
 const fmt=n=>Math.round(n).toLocaleString('es-PY');
+// Novedades de Kiut Pocket: se leen del mismo archivo que usa el juego.
+(function(){
+  const caja=document.getElementById('novPocket'),lista=caja.querySelector('.nov-lista');
+  const el=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e};
+  fetch('kiut-pocket/version.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(v=>{
+    caja.querySelector('summary').textContent='📣 Versión '+v.version+' · ver novedades';
+    lista.textContent='';
+    for(const n of v.novedades){
+      lista.appendChild(el('h3','Versión '+n.v+' · '+n.titulo));
+      for(const it of n.items)lista.appendChild(el('p',it[0]+' '+it[1]));
+    }
+  }).catch(()=>{lista.textContent='No se pudieron cargar las novedades.'});
+})();
 const run=leer('sofiRunner.v1'),beat=leer('sofiSilbato.v1');
 if(run&&typeof run.total==='number'){
   const bolsa=Math.max(0,run.total-(run.spent|0));
