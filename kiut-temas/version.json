@@ -1,8 +1,23 @@
 {
- "versionCode": 12,
- "version": "0.12",
- "apk": "kiut-temas-0.12.apk",
+ "versionCode": 13,
+ "version": "0.13",
+ "apk": "kiut-temas-0.13.apk",
  "novedades": [
+  {
+   "v": "0.13",
+   "fecha": "diciembre 2026",
+   "titulo": "Avisos de actualización",
+   "items": [
+    [
+     "🔔",
+     "La app busca versiones nuevas más seguido."
+    ],
+    [
+     "🔢",
+     "El botón de actualizar muestra qué versión tenés."
+    ]
+   ]
+  },
   {
    "v": "0.12",
    "fecha": "diciembre 2026",
