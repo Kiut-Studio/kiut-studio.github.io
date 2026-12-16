@@ -78,6 +78,8 @@ h1 em{font-style:normal;color:var(--rosa)}
 .beat .vista img{width:118px;border-radius:16px;border:3px solid var(--tinta);box-shadow:3px 3px 0 var(--tinta)}
 .beat .vista img:first-child{transform:rotate(-5deg) translateY(10px)}
 .beat .vista img:last-child{transform:rotate(4deg)}
+.juego.temas{--c:#d9486a;--c-osc:#a92f4d;--c-cl:#ffe3ea}
+.temas .vista img{width:100%;height:100%;object-fit:cover}
 .cuerpo{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
 .titulo{display:flex;align-items:center;gap:12px}
 .titulo img{width:58px;height:58px;border-radius:16px;border:2px solid var(--tinta);flex:none}
@@ -183,6 +185,22 @@ footer b{color:var(--tinta)}
   </article>
 </section>
 
+<h2 id="apps">Apps</h2>
+<section class="juegos" aria-label="Apps">
+  <article class="juego temas">
+    <div class="vista"><img src="img/kiut-temas.webp" alt="Ilustración de Kiut Temas: Dina con su torta entre íconos con dibujos de Sofía" loading="lazy"></div>
+    <div class="cuerpo">
+      <div class="titulo"><img src="img/kiut-temas-icon.png" alt=""><div><h2>Kiut Temas</h2><p class="tipo">Tu pantalla de inicio · en prueba</p></div></div>
+      <p class="desc">Armá tu propio tema kiut: fondo, íconos, widgets y tus dibujos. Para Android; se instala con el APK y después avisa sola cuando hay novedades.</p>
+      <ul class="chips"><li>🎨 Creador de temas</li><li>📁 Carpetas</li><li>📤 Compartir temas</li></ul>
+      <details class="nov" id="novTemas"><summary>📣 Versión 0.11 · ver novedades</summary><div class="nov-lista">Cargando…</div></details>
+      <div class="botones">
+        <a class="jugar" id="apkTemas" href="kiut-temas/kiut-temas-0.11.apk" download>⬇ Android (APK)</a>
+      </div>
+    </div>
+  </article>
+</section>
+
 <section class="especial" aria-label="Especial">
   <div class="esp-txt">
     <span class="sello">🎂 Edición especial</span>
@@ -209,6 +227,20 @@ footer b{color:var(--tinta)}
 // Lee el progreso de los juegos (mismo sitio). Si no hay nada o el navegador no deja, no se muestra.
 function leer(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
 const fmt=n=>Math.round(n).toLocaleString('es-PY');
+// Kiut Temas: novedades y enlace salen del mismo archivo que mira la app.
+(function(){
+  const caja=document.getElementById('novTemas'),lista=caja.querySelector('.nov-lista');
+  const el=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e};
+  fetch('kiut-temas/version.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(v=>{
+    caja.querySelector('summary').textContent='📣 Versión '+v.version+' · ver novedades';
+    document.getElementById('apkTemas').href='kiut-temas/'+v.apk;
+    lista.textContent='';
+    for(const n of v.novedades){
+      lista.appendChild(el('h3','Versión '+n.v+' · '+n.titulo));
+      for(const it of n.items)lista.appendChild(el('p',it[0]+' '+it[1]));
+    }
+  }).catch(()=>{lista.textContent='No se pudieron cargar las novedades.'});
+})();
 // Novedades de Kiut Pocket: se leen del mismo archivo que usa el juego.
 (function(){
   const caja=document.getElementById('novPocket'),lista=caja.querySelector('.nov-lista');

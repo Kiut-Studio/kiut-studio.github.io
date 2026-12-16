@@ -1,0 +1,13 @@
+{
+ "versionCode": 11,
+ "version": "0.11",
+ "apk": "kiut-temas-0.11.apk",
+ "novedades": [
+  {"v":"0.11","fecha":"diciembre 2026","titulo":"Primera versión en Kiut Studio","items":[
+   ["🎨","Armá tu tema: fondo, marco de íconos, colores, adornos y personaje, con tus propios dibujos."],
+   ["📁","Carpetas, arrastrar íconos y carpeta de Juegos automática."],
+   ["⏳","Widgets de cuenta regresiva, marco de fotos, calendario y mascota, y tres relojes."],
+   ["📤","Compartí tus temas por WhatsApp."],
+   ["🔄","La app avisa cuando hay una versión nueva."]]}
+ ]
+}
