@@ -1,8 +1,23 @@
 {
- "versionCode": 13,
- "version": "0.13",
- "apk": "kiut-temas-0.13.apk",
+ "versionCode": 14,
+ "version": "0.14",
+ "apk": "kiut-temas-0.14.apk",
  "novedades": [
+  {
+   "v": "0.14",
+   "fecha": "diciembre 2026",
+   "titulo": "Elegí tu mascota",
+   "items": [
+    [
+     "🐾",
+     "La mascota se elige aparte del personaje del fondo."
+    ],
+    [
+     "⚡",
+     "Carga más rápido y sin pantalla vacía al crear carpetas."
+    ]
+   ]
+  },
   {
    "v": "0.13",
    "fecha": "diciembre 2026",
