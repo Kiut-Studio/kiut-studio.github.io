@@ -1,0 +1,22 @@
+{
+ "versionCode": 11,
+ "version": "0.11",
+ "apk": "kiut-pocket-0.11.apk",
+ "novedades": [
+  {"v":"0.11","fecha":"diciembre 2026","titulo":"Novedades y actualizaciones","items":[
+   ["📣","Nueva pantalla de Novedades, para ver qué cambia en cada versión."],
+   ["✨","El juego avisa cuando hay una versión nueva. En Android, un toque descarga el APK."],
+   ["📱","Ya hay versión web para iPhone y está en la portada de Kiut Studio."]]},
+  {"v":"0.10","fecha":"diciembre 2026","titulo":"Cuidar a tu criatura","items":[
+   ["🍓","Junta frutas caminando y dale de comer."],
+   ["💪","Entrena su fuerza con 20 toques rápidos."],
+   ["🌙","De noche duerme, y si la olvidas se pone triste."],
+   ["🌟","Si la cuidas bien, tiene una forma especial."]]},
+  {"v":"0.9","fecha":"diciembre 2026","titulo":"Perder ya no quita pasos","items":[
+   ["🛌","Si pierdes, tu criatura descansa y luego sigue."],
+   ["⚡","Energía Kiut para un ataque especial."],
+   ["👋","Despedida: completa las 3 zonas y recibe un huevo nuevo."]]},
+  {"v":"0.8","fecha":"diciembre 2026","titulo":"Todo empieza en un huevo","items":[
+   ["🥚","Camina 300 pasos y nace una criatura al azar."]]}
+ ]
+}

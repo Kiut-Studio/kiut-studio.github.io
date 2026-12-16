@@ -1,7 +1,8 @@
 // Pantallas de Kiut Pocket en la web. Los pasos se escriben a mano desde la app Salud.
 (function () {
   const K = window.Kiut, app = document.getElementById("app"), CLAVE = "kiutpocket";
-  let g = K.nueva(), pantalla = "portada", pelea = null, reloj = [];
+  const VERSION = 11;
+  let g = K.nueva(), pantalla = "portada", pelea = null, reloj = [], publicada = null;
   try { Object.assign(g, JSON.parse(localStorage.getItem(CLAVE) || "{}")); } catch (e) {}
 
   const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(g)); } catch (e) { avisar("No se pudo guardar. No uses navegación privada."); } };
@@ -47,11 +48,29 @@
   const pose = () => noche() ? "duerme" : K.triste(g, Date.now()) ? "triste" : g.superada ? "victoria" : "reposo";
   const animo = () => noche() ? "duerme" : K.triste(g, Date.now()) ? "triste" : K.hambre(g, Date.now()) ? "con hambre" : "contento";
 
+  // ---------- Novedades y versión nueva ----------
+  const hayNueva = () => publicada && publicada.versionCode > VERSION;
+  const avisoNueva = () => hayNueva() ? boton("actualizar", "¡Versión nueva! Toca para actualizar", "chico coral") : "";
+  const consultar = () => fetch("version.json?t=" + Date.now(), { cache: "no-store" })
+    .then(r => r.ok ? r.json() : null).then(v => {
+      if (!v) return;
+      publicada = v;
+      if (hayNueva() && pantalla === "portada") portada();
+      else if (hayNueva() && pantalla === "caminar") caminar();
+      else if (pantalla === "novedades") novedades();
+    }).catch(() => {});
+  function novedades() {
+    if (publicada && g.vista !== VERSION) { g.vista = VERSION; guardar(); }
+    pintar("novedades", `<h1>Novedades</h1>${avisoNueva()}${!publicada ? '<div class="carta">Cargando… Si no aparecen, revisa tu conexión.</div>' :
+      publicada.novedades.map(n => `<div class="carta"><h3>Versión ${n.v}</h3><b>${n.titulo}</b>${n.items.map(i => `<p style="margin-top:8px">${i[0]} ${i[1]}</p>`).join("")}</div>`).join("")}
+      ${boton("caminar", "¡A jugar!")}`, "", "ajustes");
+  }
+
   // ---------- Portada ----------
   function portada() {
     pintar("portada", `<div style="flex:1"></div><div class="logo">Kiut<br>Pocket</div><div class="escena">
       ${img("brasin", "reposo", "flota")}${img("brotin", "reposo", "flota")}${img("nubi", "reposo", "flota")}</div>
-      ${boton("caminar", "Jugar")}<p class="gorda">Kiut Studio</p>`, "cielo");
+      ${boton("caminar", "Jugar")}${avisoNueva()}<p class="gorda">Kiut Studio</p>`, "cielo");
   }
 
   // ---------- Caminar ----------
@@ -101,7 +120,7 @@
       <div><h2>${K.ZONAS[g.zona]}</h2><p>Zona ${g.zona + 1} de 3 · Energía Kiut ${g.energia}/10</p></div>
       <div class="escena" style="flex-basis:150px">${img(K.sprite(g), pose(), "flota")}${g.enemigo !== K.N ? img(K.SPRITES[g.enemigo], "reposo", "espejo flota") : ""}</div>
       <div class="carta">${barra(g.distancia / meta)}<p>${g.distancia} de ${meta} pasos · Jefe: ${K.NOMBRES[jefe]}</p></div>
-      ${estado}${boton("cuidar", `Cuidar a ${K.nombre(g)} · ${animo()}`, "chico " + (K.triste(g, Date.now()) || K.hambre(g, Date.now()) ? "salmon" : "menta"))}
+      ${avisoNueva()}${estado}${boton("cuidar", `Cuidar a ${K.nombre(g)} · ${animo()}`, "chico " + (K.triste(g, Date.now()) || K.hambre(g, Date.now()) ? "salmon" : "menta"))}
       ${K.puedeDespedirse(g) && g.enemigo === K.N ? boton("despedir", "Despedir a " + K.nombre(g), "chico rosa") : ""}
       ${entradaPasos()}`, "cielo", "caminar");
   }
@@ -290,7 +309,7 @@
     pintar("ajustes", `<h1>Ajustes</h1>${boton("sonido", "Sonido: " + (g.sonido ? "sí" : "no"), g.sonido ? "menta" : "blanco")}
       <div class="carta">${instalada ? "Ya está en tu inicio." : "<b>Ponlo en tu inicio antes de empezar:</b> en Safari, toca Compartir y luego “Agregar a inicio”. La partida del navegador y la del ícono pueden ser distintas."}</div>
       <div class="carta"><b>¿Dónde veo mis pasos?</b><br>Abre la app Salud del iPhone, busca “Pasos” y copia el total de hoy.</div>
-      ${boton("portada", "Ir a la portada")}<p>Kiut Pocket web 0.10 · Kiut Studio</p>`, "", "ajustes");
+      ${boton("novedades", "Ver novedades", "blanco")}${boton("portada", "Ir a la portada")}<p>Kiut Pocket web 0.11 · Kiut Studio</p>`, "", "ajustes");
   }
   function despedida() {
     const n = K.nombre(g);
@@ -301,6 +320,7 @@
   const acciones = {
     portada, caminar, retos, coleccion, ajustes, cuidar, entreno, pasos, salud, compartir, aceptar, fruta,
     despedir: despedida,
+    novedades, actualizar: () => location.reload(),
     sumar: () => sumar(new Date()),
     ayer: () => { const d = new Date(); d.setDate(d.getDate() - 1); sumar(d); },
     nacido: () => { g.nacio = false; K.avanzar(g); guardar(); caminar(); },
@@ -316,5 +336,8 @@
     if (["portada", "caminar", "retos", "coleccion", "ajustes", "cuidar", "entreno", "pasos", "salud"].includes(a)) sonar("toque");
     acciones[a]();
   });
-  portada();
+  const jugaba = g.companero !== K.N || g.huevo > 0;
+  if (location.hash === "#novedades" || (jugaba && g.vista !== VERSION)) novedades(); else portada();
+  consultar();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) consultar(); });
 })();
