@@ -421,16 +421,18 @@ function verDina(n){
   const e=window.EJEMPLOS[n], V=!!e.vertical, [x0,x1]=e.x;
   const pos = s => 8 + 80*(s-x0)/(x1-x0);                    // % dentro del escenario
   const carril = i => V ? "" : `bottom:${e.actores.length>1 ? [66,12][i] : 12}px`;
-  const figura = o => o.emoji ? `<span style="font-size:34px;line-height:1">${o.emoji}</span>` : `<img src="${A}${o.img}.webp" alt="${o.nom||""}" style="height:${o.img==="frutilla"?30:44}px;display:block">`;
+  const figura = o => o.emoji ? `<span style="font-size:34px;line-height:1">${o.emoji}</span>` : `<img src="${A}${o.img}.webp" alt="${o.nom||""}" style="height:${o.img==="frutilla"||o.img==="pancito"?30:44}px;display:block">`;
   const lugar = (s,i) => V ? `left:${i<0?70:40}%;bottom:${pos(s)}%;transform:translate(-50%,0)` : `left:${pos(s)}%;${i<0?"bottom:12px":carril(i)};transform:translateX(-50%)`;
+  const gr = M.material && M.material.grupos.find(g=>g.titulo.startsWith(e.g));
+  const rango = gr ? gr.items[0].n+" al "+gr.items[gr.items.length-1].n : "";
   const num = x => String(Math.round(x*10)/10).replace("-","−").replace(".",",");
   const marcas = [0,.25,.5,.75,1].map(k=>{ const s=x0+(x1-x0)*k; return `<span style="position:absolute;white-space:nowrap;font-size:11px;font-weight:700;${V?`left:6px;bottom:${pos(s)}%`:`bottom:-18px;left:${pos(s)}%;transform:translateX(-50%)`}">${num(s)} m</span>`; }).join("");
   app.innerHTML = `<div class="cab-ej"><button class="redondo" id="volver" aria-label="Volver a los ejemplos">←</button><h2>Ejemplos con Dina</h2>${AA_BTN}</div>
   <div class="tarjeta"><h3 style="margin:0 0 6px">${e.titulo}</h3><p class="enun" style="margin-top:0">${F(e.historia)}</p>
     <div id="esc" style="position:relative;height:${V?300:e.actores.length>1?140:90}px;margin:10px 0 24px;border-radius:14px;background:#e8f5ff;${V?"border-bottom:6px solid #7cc36b":"border-bottom:6px solid #7cc36b"};color:#4a2a3f">
       ${marcas}<div id="huellas"></div>
-      ${(e.cosas||[]).map(c=>`<div style="position:absolute;${lugar(c.s,-1)}">${figura(c)}</div>`).join("")}
-      ${e.actores.map((a,i)=>`<div class="actor" style="position:absolute;z-index:2;${lugar(a.s(0),i)}">${figura(a)}</div>`).join("")}
+      ${(e.cosas||[]).map(c=>`<div data-cosa="${c.img||""}" style="position:absolute;width:max-content;${lugar(c.s,-1)}">${figura(c)}</div>`).join("")}
+      ${e.actores.map((a,i)=>`<div class="actor" style="position:absolute;width:max-content;z-index:2;${lugar(a.s(0),i)}">${figura(a)}</div>`).join("")}
     </div>
     <p id="datos" style="margin:0 0 8px;font-weight:700;line-height:1.6"></p>
     <input id="rango" type="range" min="0" max="${e.T}" step="0.01" value="0" aria-label="Tiempo" style="width:100%">
@@ -438,6 +440,8 @@ function verDina(n){
     <div class="papel" id="dice" style="margin-top:10px"></div>
     <p class="enun">${F(e.formula)}</p>
     <div class="nota-res ojo"><p>⚠️ ${F(e.ojo)}</p></div>
+    <p class="enun" style="margin-bottom:4px">📚 Tema: <b>${TEMAS[e.k].nom}</b> · ${e.tema}${rango?`<br>En el libro: ejercicios ${rango}`:""}</p>
+    <div class="chips"><button class="chip" id="practica">🎯 Practicar este tema</button>${rango?`<button class="chip" id="libro">📝 Ver ejercicios</button>`:""}</div>
     <button class="sig" id="sigue">${n+1<window.EJEMPLOS.length?"Siguiente ejemplo":"Volver a la lista"}</button></div>`;
   window.scrollTo(0,0);
   let t=0, andando=false, antes=0;
@@ -448,6 +452,8 @@ function verDina(n){
       const s=a.s(t), v=a.v(t);
       actores[i].style[V?"bottom":"left"]=pos(s)+"%";
       const im=actores[i].querySelector("img"); if(im && !V) im.style.transform = v<0 ? "scaleX(-1)" : "";
+      if(e.come && im && a.nom==="Dina"){ const come = t>=e.T; im.src = A+(come && e.come==="torta" ? "dina" : a.img)+".webp"; im.style.height = come && e.come==="torta" ? "70px" : "44px";
+        const premio=caja.querySelector(`[data-cosa="${e.come}"]`); if(premio) premio.style.visibility = come ? "hidden" : ""; }
       for(let k=0;k<=Math.floor(t+1e-6);k++) huellas+=`<i style="position:absolute;width:8px;height:8px;border-radius:50%;background:${i?"#d6336c":"#1c7ed6"};${V?`left:55%;bottom:${pos(a.s(k))}%`:`left:${pos(a.s(k))}%;bottom:${e.actores.length>1?[60,6][i]:4}px;margin-left:-4px`}"></i>`;
     });
     $("#huellas").innerHTML=huellas;
@@ -469,6 +475,9 @@ function verDina(n){
   $("#otra").onclick=()=>{ parar(); t=0; pintar(); };
   $("#rango").oninput=ev=>{ parar(); t=+ev.target.value; pintar(); };
   $("#volver").onclick=()=>{ parar(); listaDina(); };
+  $("#practica").onclick=()=>{ parar(); audio(); empezar(e.k); };
+  if($("#libro")) $("#libro").onclick=()=>{ parar(); listaMaterial(0);
+    const t=[...app.querySelectorAll(".nivel")].find(x=>x.textContent.startsWith(e.g)); if(t) t.scrollIntoView(); };
   $("#sigue").onclick=()=>{ parar(); n+1<window.EJEMPLOS.length ? verDina(n+1) : listaDina(); };
   pintar();
 }
