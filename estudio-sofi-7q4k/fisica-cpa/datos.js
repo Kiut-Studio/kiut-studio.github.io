@@ -1,5 +1,5 @@
 /* Dina Física — Curso preparatorio de admisión, Física: Cinemática escalar (MU y MUV).
-   Material: ejercicios que el profe resolvió en la pizarra (Bonjorno, Física, Mecánica: Cinemática escalar).
+   Material: ejercicios que el profe resolvió en la pizarra y los problemas 21 a 30 del libro (Bonjorno, Física, Mecánica: Cinemática escalar).
    La primera opción de cada pregunta es la correcta. Datos para ../comun/motor.js. */
 (function(){
 "use strict";
@@ -179,12 +179,71 @@ function frena(){
   }
 }
 
+/* Alcance: dos móviles en el mismo sentido (como los ejercicios 24 y 26) */
+function alcance(){
+  const vb=rnd(8,20), dif=azar([2,4,5,8,10]), va=vb+dif, t=rnd(5,30), d0=dif*t;
+  return {t:"Alcance", q:`Una moto y un camión van por la misma ruta y en el mismo sentido. La moto va a ${va} m/s y el camión a ${vb} m/s. En t = 0 la moto está ${d0} m detrás del camión. Determiná:\na) el instante en que la moto alcanza al camión;\nb) el camino que recorre la moto hasta alcanzar al camión.`,
+    p:[["Poné el origen en la moto",`Moto: s = ${va}t\nCamión: s = ${d0} + ${vb}t`],
+       ["a) En el encuentro las posiciones son iguales",`${va}t = ${d0} + ${vb}t\n${dif}t = ${d0}\nt = ${t} s`],
+       ["b) Reemplazá en la moto",`s = ${va} × ${t} = ${num(va*t)} m`]],
+    r:`a) ${t} s\nb) ${num(va*t)} m`, chk:{va,vb,d0,t,s:va*t}};
+}
+
+/* Sentidos opuestos (como el ejercicio 25) */
+function opuestos(){
+  const va=azar([4.5,5.5,6.5,7.5,8.5]), vb=azar([3.5,4.5,5.5,6.5]), t=rnd(5,30), resto=azar([50,100,150,200,300,450]);
+  const L=(va+vb)*t+resto;
+  return {t:"Sentidos opuestos", q:`Dos corredoras parten al mismo tiempo de los dos extremos de una pista recta de ${num(L)} m y corren una hacia la otra, a ${num(va)} m/s y ${num(vb)} m/s. ¿Después de cuánto tiempo la distancia entre ellas es de ${resto} m, antes de cruzarse?`,
+    p:[["Funciones horarias",`Primera: s = ${num(va)}t\nSegunda (viene hacia atrás): s = ${num(L)} − ${num(vb)}t`],
+       ["Distancia entre ellas",`(${num(L)} − ${num(vb)}t) − ${num(va)}t = ${resto}`],
+       ["Despejá t",`${num(va+vb)}t = ${num(L-resto)}\nt = ${t} s`]],
+    r:`${t} s`, chk:{va,vb,L,resto,t}};
+}
+
+/* Trenes: túnel, puente o señalero (como los ejercicios 27 y 28) */
+function tren(){
+  const v=azar([10,15,20,25,30]), t=rnd(6,30), total=v*t;
+  const lt=azar([50,100,120,150,200].filter(x=>x<total)), lp=total-lt, kmh=num(v*3.6);
+  return {t:"Trenes y puentes", q:`Un tren de ${lt} m de largo va a ${kmh} km/h. ¿Cuánto tiempo tarda en cruzar por completo un puente de ${lp} m?`,
+    p:[["Pasá a m/s",`${kmh} ÷ 3,6 = ${v} m/s`],
+       ["Pensá el recorrido",`Desde que entra la locomotora hasta que sale el último vagón, el tren recorre el puente más su propio largo:\n${lp} + ${lt} = ${num(total)} m`],
+       ["Despejá el tiempo",`t = [[Δs::v]] = [[${num(total)}::${v}]] = ${t} s`]],
+    r:`${t} s`, chk:{v,t,lt,lp}};
+}
+
+/* Un auto pasa a un tren (como el ejercicio 29) */
+function pasar(){
+  const vt=azar([10,15,20,25]), dif=azar([5,10,15,20]), t=azar([8,10,12,20]), total=dif*t;
+  const la=azar([2,4,5]), lt=total-la, va=vt+dif;
+  return {t:"Cruce de tren y auto", q:`Un tren de ${lt} m va a ${vt} m/s. Un auto de ${la} m va por un camino paralelo, en el mismo sentido. Desde que empieza a pasar al tren hasta que termina pasan ${t} s. Calculá la velocidad del auto.`,
+    p:[["Cuánto tiene que ganarle","El auto tiene que avanzar, respecto del tren, el largo del tren más su propio largo:\n"+`${lt} + ${la} = ${total} m`],
+       ["Velocidad con la que se acerca",`[[${total}::${t}]] = ${dif} m/s`],
+       ["Sumá la velocidad del tren",`v = ${vt} + ${dif} = ${va} m/s`]],
+    r:`${va} m/s`, chk:{vt,va,lt,la,t}};
+}
+
 /* =====================  EJERCICIOS DEL PROFE  ===================== */
 const g = (titulo, items) => ({titulo, items:items.map(([id,q,r])=>({id,q,r}))});
 const material = [
   g("Movimiento uniforme", [
+    ["p21","Ejercicio 21. Un automóvil se mueve según la función horaria s = 50 + 8t (en unidades del SI).\na) ¿Cuál es la posición inicial y la velocidad del automóvil?\nb) ¿Cuál es su posición en el instante 20 s?\nc) ¿En qué instante pasa por la posición 650 m?\nd) ¿Qué distancia recorre durante el 10.º segundo?",
+      "a) s₀ = 50 m y v = 8 m/s\nb) s = 50 + 8 × 20 = 210 m\nc) 650 = 50 + 8t → t = 75 s\nd) El 10.º segundo va de t = 9 s a t = 10 s: s(9) = 122 m y s(10) = 130 m. Recorre 8 m."],
     ["p22","Ejercicio 22. Un cuerpo se mueve según una trayectoria rectilínea, obedeciendo a la función horaria s = 60 − 10t (en unidades del SI). Determiná:\na) su posición inicial y su velocidad;\nb) su posición en el instante 3 s;\nc) el instante en que pasa por el origen de las posiciones;\nd) la distancia recorrida en el intervalo de 1 s a 10 s.",
       "a) s₀ = 60 m y v = −10 m/s. El signo menos indica que se mueve en sentido contrario al positivo.\nb) s = 60 − 10 × 3 = 30 m\nc) 60 − 10t = 0 → t = 6 s\nd) s(1) = 50 m y s(10) = −40 m. Como es un MU, no cambia de sentido: la distancia recorrida es 10 m/s × 9 s = 90 m. (El desplazamiento es −90 m: el signo menos indica que fue hacia atrás.)"],
+    ["p23","Ejercicio 23. Un cuerpo se mueve sobre una recta con s = −4 + 2t (en unidades del SI). El punto A de la trayectoria está en la posición 2 m.\na) ¿Cuál es la posición del cuerpo en el instante 5 s?\nb) Determiná el instante en que el cuerpo pasa por el punto A.",
+      "a) s = −4 + 2 × 5 = 6 m\nb) 2 = −4 + 2t → t = 3 s"],
+    ["p24","Ejercicio 24. En una carretera, un camión y un jeep van en el mismo sentido, a 54 km/h y 72 km/h respectivamente. En t = 0 el jeep está 100 m detrás del camión. Determiná:\na) el instante en que el jeep alcanza al camión;\nb) el camino recorrido por el jeep hasta alcanzarlo.",
+      "Pasá a m/s: camión 15 m/s y jeep 20 m/s. Origen en el jeep.\nJeep: s = 20t · Camión: s = 100 + 15t\na) 20t = 100 + 15t → t = 20 s\nb) s = 20 × 20 = 400 m"],
+    ["p25","Ejercicio 25. Dos corredores parten al mismo instante, en sentidos opuestos, de los extremos de una pista recta de 600 m. Sus velocidades son 8,5 m/s y 6,5 m/s. Calculá después de cuánto tiempo la distancia entre ellos es de 450 m.",
+      "A: s = 8,5t · B: s = 600 − 6,5t\nAntes de cruzarse: (600 − 6,5t) − 8,5t = 450\n15t = 150 → t = 10 s"],
+    ["p26","Ejercicio 26. Un batallón de infantería sale del cuartel a las 5 h y marcha a 5 km/h. Una hora y media después, un soldado sale del cuartel en un jeep, por la misma carretera, a 80 km/h, para llevar una información al comandante. ¿Cuántos minutos tarda en alcanzar al batallón?",
+      "Cuando sale el jeep, el batallón ya avanzó 5 × 1,5 = 7,5 km.\nJeep: s = 80t · Batallón: s = 7,5 + 5t\n80t = 7,5 + 5t → 75t = 7,5 → t = 0,1 h = 6 min"],
+    ["p27","Ejercicio 27. ¿Cuánto tiempo emplea un tren de 200 m, a 180 km/h, en atravesar un túnel de 150 m? Expresá la respuesta en segundos.",
+      "180 km/h = 50 m/s\nPara salir del todo recorre el túnel más su largo: 150 + 200 = 350 m\nt = 350 ÷ 50 = 7 s"],
+    ["p28","Ejercicio 28. Un tren, con su locomotora y 19 vagones, se mueve a 20 m/s. La locomotora y cada vagón miden 10 m. ¿Cuánto tiempo emplea en cruzar:\na) a un señalero;\nb) un puente de 100 m de longitud?",
+      "Largo del tren: 20 × 10 = 200 m\na) Frente al señalero recorre su propio largo: t = 200 ÷ 20 = 10 s\nb) En el puente recorre 200 + 100 = 300 m: t = 300 ÷ 20 = 15 s"],
+    ["p29","Ejercicio 29. Un tren de 200 m va en línea recta a 20 m/s. Un automóvil de 2 m va por una trayectoria paralela, en el mismo sentido, con velocidad constante, y lo pasa. Desde que empieza a pasarlo hasta que termina transcurren 10,1 s. Calculá la velocidad del automóvil.",
+      "El auto tiene que ganarle al tren su largo más el propio: 200 + 2 = 202 m\nVelocidad respecto del tren: 202 ÷ 10,1 = 20 m/s\nv = 20 + 20 = 40 m/s"],
     ["p30","Ejercicio 30. Un cazador dispara un tiro y escucha el eco 6 s después del disparo. Sabiendo que la velocidad de propagación del sonido en el aire es de 340 m/s, calculá a qué distancia del blanco se encuentra el cazador.",
       "El sonido va hasta el blanco y vuelve al cazador: recorre la distancia dos veces.\n2 × d = v × t = 340 × 6 = 2 040 m\nd = 2 040 ÷ 2 = 1 020 m\nOjo: 2 040 m es todo el recorrido de ida y vuelta. La distancia al blanco es la mitad."]]),
   g("Velocidad y aceleración (MUV)", [
@@ -292,7 +351,7 @@ q("c12","k4",S4,"¿Qué NO alcanza para saber si un movimiento es acelerado o re
       {t:"Ejemplo: v = 40 − 10t", d:"t = 2 s: v = 20 y a = −10 → retardado.\nt = 4 s: v = 0 → cambia de sentido.\nt = 6 s: v = −20 y a = −10 → acelerado."},
       {t:"Ojo", ojo:true, d:"Una aceleración negativa no siempre frena: si v también es negativa, el movimiento es acelerado."}]}
   ],
-  material:{titulo:"Ejercicios del profe", sub:"los de la pizarra, con respuestas", grupos:material},
+  material:{titulo:"Ejercicios del libro", sub:"los del profe y más, con respuestas", grupos:material},
   ejercicios:{titulo:"Practicar", sub:"con números nuevos, paso a paso",
     ayuda:"Primero resolvé en el cuaderno. Después mirá la solución y marcá cómo te fue.",
     aMedias:"el camino estaba bien pero hubo un error de cuenta o de signo.",
@@ -300,6 +359,10 @@ q("c12","k4",S4,"¿Qué NO alcanza para saber si un movimiento es acelerado o re
       {id:"conv", nom:"Unidades y velocidad media", sub:"km/h, m/s y Δs ÷ Δt", gen:conv},
       {id:"mu", nom:"Movimiento uniforme", sub:"s = s₀ + vt (como el 22)", gen:mu},
       {id:"eco", nom:"Eco", sub:"el sonido va y vuelve (como el 30)", gen:eco},
+      {id:"alcance", nom:"Alcance", sub:"mismo sentido (como el 24 y el 26)", gen:alcance},
+      {id:"opuestos", nom:"Sentidos opuestos", sub:"uno va y otro viene (como el 25)", gen:opuestos},
+      {id:"tren", nom:"Trenes y puentes", sub:"sumar el largo del tren (como el 27 y el 28)", gen:tren},
+      {id:"pasar", nom:"Cruce de tren y auto", sub:"hallar la velocidad (como el 29)", gen:pasar},
       {id:"tabla", nom:"Tabla de velocidades", sub:"hallar a, v₀ y v(t) (como el 47)", gen:tabla},
       {id:"vlin", nom:"Sentido y clasificación", sub:"v = v₀ + at (como el 46)", gen:vlin},
       {id:"deriv", nom:"De s(t) a v(t)", sub:"leer v₀ y a (como el 52)", gen:derivar},
@@ -307,6 +370,6 @@ q("c12","k4",S4,"¿Qué NO alcanza para saber si un movimiento es acelerado o re
       {id:"torr", nom:"Torricelli", sub:"velocidad sin tiempo (como el 66)", gen:torr},
       {id:"frena", nom:"Frenada", sub:"aceleración al detenerse (como el 67)", gen:frena}
     ]},
-  simulacro:{porTema:2, problemas:[["mu","eco","conv"],["vlin","tabla","deriv"],["muv","torr","frena"]]}
+  simulacro:{porTema:2, problemas:[["mu","eco","conv","alcance","opuestos","tren","pasar"],["vlin","tabla","deriv"],["muv","torr","frena"]]}
 };
 })();
