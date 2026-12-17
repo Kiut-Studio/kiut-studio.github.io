@@ -1,8 +1,23 @@
 {
- "versionCode": 15,
- "version": "0.15",
- "apk": "kiut-temas-0.15.apk",
+ "versionCode": 16,
+ "version": "0.16",
+ "apk": "kiut-temas-0.16.apk",
  "novedades": [
+  {
+   "v": "0.16",
+   "fecha": "diciembre 2026",
+   "titulo": "Más cute",
+   "items": [
+    [
+     "☁️",
+     "Tres estilos nuevos: Nubecitas, Gatito y Moños."
+    ],
+    [
+     "✏️",
+     "Letra redondita en la app y los widgets."
+    ]
+   ]
+  },
   {
    "v": "0.15",
    "fecha": "diciembre 2026",
