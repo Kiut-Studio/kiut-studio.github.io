@@ -417,7 +417,33 @@ function listaDina(){
   $("#volver").onclick=menu;
   app.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>verDina(+b.dataset.d));
 }
+/* ejemplos paso a paso (sin movimiento): cada paso es [escena, explicación] */
+function verPasos(n){
+  const e=window.EJEMPLOS[n]; let i=0;
+  app.innerHTML = `<div class="cab-ej"><button class="redondo" id="volver" aria-label="Volver a los ejemplos">←</button><h2>Ejemplos con Dina</h2>${AA_BTN}</div>
+    <div class="tarjeta"><h3 style="margin:0 0 6px">${e.titulo}</h3><p class="enun" style="margin-top:0">${F(e.historia)}</p>
+    <div id="esc" style="min-height:120px;margin:10px 0;padding:10px;border-radius:14px;background:#e8f5ff;color:#4a2a3f"></div>
+    <div class="papel" id="dice" style="white-space:pre-line"></div>
+    <div class="chips"><button class="chip" id="atras">← Antes</button><button class="chip" id="paso">Ver el paso ▶</button></div>
+    <div class="nota-res ojo"><p>⚠️ ${F(e.ojo)}</p></div>
+    <p class="enun">📚 Tema: <b>${TEMAS[e.k].nom}</b> · ${e.tema}</p>
+    <div class="chips"><button class="chip" id="practica">🎯 Practicar este tema</button></div>
+    <button class="sig" id="sigue">${n+1<window.EJEMPLOS.length?"Siguiente ejemplo":"Volver a la lista"}</button></div>`;
+  window.scrollTo(0,0);
+  const pintar=()=>{
+    $("#esc").innerHTML=e.pasos[i][0]; $("#dice").innerHTML=F(e.pasos[i][1]);
+    $("#atras").disabled=!i; $("#atras").style.opacity=i?1:.4;
+    $("#paso").textContent = i+1<e.pasos.length ? `Ver el paso ▶ (${i+1}/${e.pasos.length})` : "↻ De nuevo";
+  };
+  $("#paso").onclick=()=>{ i=(i+1)%e.pasos.length; pintar(); };
+  $("#atras").onclick=()=>{ if(i){ i--; pintar(); } };
+  $("#volver").onclick=listaDina;
+  $("#practica").onclick=()=>{ audio(); empezar(e.k); };
+  $("#sigue").onclick=()=>{ n+1<window.EJEMPLOS.length ? verDina(n+1) : listaDina(); };
+  pintar();
+}
 function verDina(n){
+  if(window.EJEMPLOS[n].pasos) return verPasos(n);
   const e=window.EJEMPLOS[n], V=!!e.vertical, [x0,x1]=e.x;
   const pos = s => 8 + 80*(s-x0)/(x1-x0);                    // % dentro del escenario
   const carril = i => V ? "" : `bottom:${e.actores.length>1 ? [66,12][i] : 12}px`;
