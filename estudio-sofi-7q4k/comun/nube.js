@@ -74,7 +74,7 @@ function bajar(){
 /* ---------- subir ---------- */
 const pendientes = {}; let reloj = 0;
 function subir(clave, datos, ya){
-  if(!URL_HOJA || !clave || !datos) return;
+  if(window.SOLO_VER || !URL_HOJA || !clave || !datos) return;
   pendientes[clave] = datos;
   clearTimeout(reloj);
   reloj = setTimeout(vaciar, ya ? 200 : 4000);

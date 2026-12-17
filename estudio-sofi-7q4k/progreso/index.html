@@ -96,7 +96,9 @@ details[open] .flecha{transform:rotate(90deg)}
 .pie{text-align:center;font-size:12px;color:var(--tinta-suave);line-height:1.5;margin:4px 0 0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 a.btn{box-sizing:border-box}
+body.ver a.btn,body.ver a.redondo,body.ver #guardar{display:none}
 </style>
+<script>window.SOLO_VER = /[?&]ver\b/.test(location.search);</script>
 <script src="../fisica-1/config.js"></script>
 <script src="../comun/nube.js"></script>
 <script src="../comun/materias.js"></script>
@@ -105,10 +107,11 @@ a.btn{box-sizing:border-box}
 <main class="app" id="app">
   <div class="top"><a class="redondo" href="../" aria-label="Volver a las materias">🏠</a><h1>Mi progreso</h1></div>
   <p class="nube" id="nube"></p>
+  <div class="materias" id="grupos" role="group" aria-label="Etapa"></div>
   <section class="card" id="general"></section>
   <div class="materias" id="mats" role="group" aria-label="Materia"></div>
   <div id="materia" style="display:flex;flex-direction:column;gap:14px"></div>
-  <section class="card">
+  <section class="card" id="guardar">
     <h2>Guardar y compartir</h2>
     <p class="sub">Todo se guarda solo en la nube. Esto es por si querés una copia aparte.</p>
     <button class="btn" id="imagen">🖼️ Guardar imagen del progreso</button>
@@ -122,7 +125,12 @@ a.btn{box-sizing:border-box}
 <script>
 (function(){
 "use strict";
-const MATS = window.DINA_MATERIAS.filter(m=>m.clave);
+const TODAS = window.DINA_MATERIAS.filter(m=>m.clave);
+const VER = !!window.SOLO_VER;                 // vista para acompañar: muestra la nube y nunca escribe
+const desde = TODAS.find(m=>m.clave===location.hash.slice(1));
+let grupo = desde && desde.grupo!=="cpa" ? "colegio" : "cpa";
+let MATS = TODAS, remoto = {};
+const delGrupo = () => TODAS.filter(m=>(m.grupo==="cpa") === (grupo==="cpa"));
 const leer = k => { try{ return JSON.parse(localStorage.getItem(k)||"null"); }catch(_){ return null; } };
 const esc = s => String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
 const $ = id => document.getElementById(id);
@@ -153,7 +161,11 @@ const colorNota = p => p>=80?"var(--bien)":p>=60?"var(--medio)":"var(--mal)";
 
 /* ---------- datos ---------- */
 let todo = {};
-function cargar(){ todo = {}; MATS.forEach(m=>{ const d=leer(m.clave); if(d) todo[m.clave]=d; }); }
+function cargar(){ todo = {}; MATS = delGrupo(); MATS.forEach(m=>{ const d = VER ? remoto[m.clave] : leer(m.clave); if(d) todo[m.clave]=d; }); }
+function grupos(){
+  $("grupos").innerHTML=[["cpa","🎓 Cursillo de admisión"],["colegio","🏫 Colegio"]].map(([k,n])=>`<button class="mat" data-g="${k}" aria-pressed="${grupo===k}" style="--c:var(--tinta);--s:#2a1522">${n}</button>`).join("");
+  $("grupos").querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ grupo=b.dataset.g; actual=null; history.replaceState(null,"",location.pathname+location.search); cargar(); pintarTodo(); });
+}
 function diasTodos(){ const r={}; for(const k in todo) for(const d in (todo[k].dias||{})) r[d]=(r[d]||0)+todo[k].dias[d]; return r; }
 function racha(dias){ let n=0; const x=new Date(); if(!dias[clave(x)]) x.setDate(x.getDate()-1); while(dias[clave(x)]){ n++; x.setDate(x.getDate()-1); } return n; }
 function respondidas(d){ let b=0,m=0; for(const id in (d.vistas||{})){ b+=d.vistas[id].bien||0; m+=d.vistas[id].mal||0; } return {b,m,n:b+m}; }
@@ -169,6 +181,7 @@ function ultimoUso(d){ return Math.max(0, ...(d.hist||[]).map(x=>x.f), ...(d.sim
 /* ---------- nube ---------- */
 function pintarNube(){
   const e = Nube.estado(), el = $("nube");
+  if(VER){ el.textContent = e.error ? "📴 No se pudo leer la nube. Revisá tu conexión y recargá." : "👀 Solo mirás: nada de lo que hagas acá cambia el progreso de Sofi."; return; }
   if(!window.HOJA_URL){ el.textContent = "📱 Guardado en este teléfono"; return; }
   if(e.error==="planilla") el.innerHTML = "☁️ La copia en la nube todavía no está activa. Por ahora se guarda en el teléfono.";
   else if(e.error==="sin conexión") el.innerHTML = `📴 Sin conexión: se guarda en el teléfono y se sube cuando vuelva internet. <button id="reint">Probar de nuevo</button>`;
@@ -178,7 +191,8 @@ function pintarNube(){
 }
 async function sincronizar(){
   pintarNube();
-  const cambio = await Nube.sincronizarTodo(MATS.map(m=>m.clave));
+  if(VER){ const d = await Nube.bajar(); pintarNube(); if(d){ remoto=d; cargar(); pintarTodo(); } return; }
+  const cambio = await Nube.sincronizarTodo(TODAS.map(m=>m.clave));
   pintarNube();
   if(cambio){ cargar(); pintarTodo(); }
 }
@@ -352,7 +366,17 @@ function simulacro(s, temas, abierto){
   return h + `</div></details>`;
 }
 
-function pintarTodo(){ general(); mats(); materia(); }
+function pintarTodo(){
+  grupos(); general(); mats(); materia();
+  if(VER){                                      // los textos, en tercera persona
+    const cambios=[["Todavía no hiciste ningún simulacro","Sofi todavía no hizo ningún simulacro"],["Todavía no respondiste","Sofi todavía no respondió"],
+      ["Las que más te cuestan:","Las que más le cuestan:"],["Las que fallaste:","Las que falló:"],["Elegiste:","Eligió:"],["Cómo te va por tema","Cómo le va por tema"],
+      ["que respondiste","que respondió"],["Subiste","Subió"],["tardás","tarda"],["tu promedio","su promedio"],["repasá este","el más flojo"],
+      ["Todavía no hay nada guardado. Entrá a una materia y jugá una partida: acá vas a ver cómo te va.","Todavía no hay nada de Sofi en esta parte."]];
+    const w=document.createTreeWalker($("materia"),NodeFilter.SHOW_TEXT); let x;
+    while((x=w.nextNode())) for(const [a,b] of cambios) if(x.nodeValue.includes(a)) x.nodeValue=x.nodeValue.replace(a,b);
+  }
+}
 
 /* =====================  IMAGEN PARA GUARDAR O MANDAR  ===================== */
 function cargarImg(src){ return new Promise(r=>{ const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src=src; }); }
@@ -433,6 +457,7 @@ $("bajar").onclick=bajarCopia;
 $("restaurar").onclick=()=>$("archivo").click();
 $("archivo").onchange=e=>{ const f=e.target.files[0]; if(f) recuperar(f); e.target.value=""; };
 
+if(VER){ document.body.classList.add("ver"); document.title="Progreso de Sofi"; document.querySelector("h1").textContent="Progreso de Sofi"; }
 cargar(); pintarTodo(); pintarNube(); sincronizar();
 addEventListener("pageshow",e=>{ if(e.persisted){ cargar(); pintarTodo(); } });
 if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("../sw.js",{scope:"../"}).catch(()=>{}));

@@ -159,6 +159,7 @@ function menu(){
     h += `<button class="btn ej" id="ejs"><span class="nom">✏️ ${M.ejercicios.titulo}<small>${M.ejercicios.sub}</small></span><span class="der">${bien}/${TIPOS.length} ✓</span></button>`; }
   if(M.material){ const its=M.material.grupos.flatMap(g=>g.items), n=its.filter(x=>datos.ej["mat-"+x.id]==="si").length;
     h += `<button class="btn tex" id="mat"><span class="nom">📝 ${M.material.titulo}<small>${M.material.sub}</small></span><span class="der">${n}/${its.length} ✓</span></button>`; }
+  if(window.EJEMPLOS) h += `<button class="btn mix" id="dinaej"><span class="nom">🐾 Ejemplos con Dina<small>situaciones animadas para entender</small></span></button>`;
   h += `<button class="btn res" id="res"><span class="nom">📖 Resumen<small>${M.resumenSub||"lo más importante del cuaderno"}</small></span></button>`;
   if(M.textos) h += `<button class="btn tex" id="tex"><span class="nom">📚 Textos para leer<small>${M.textosSub||"con guía, vocabulario y tus fotos"}</small></span></button>`;
   h += `</div>
@@ -174,6 +175,7 @@ function menu(){
   $("#mudo").onclick=()=>{ datos.mudo=!datos.mudo; guardar(); menu(); };
   if($("#ejs")) $("#ejs").onclick=listaEj;
   $("#res").onclick=resumen;
+  if($("#dinaej")) $("#dinaej").onclick=()=>listaDina();
   if($("#mat")) $("#mat").onclick=()=>listaMaterial();
   if($("#tex")) $("#tex").onclick=listaTextos;
   $("#sim").onclick=simulacro;
@@ -399,8 +401,76 @@ function resumen(){
     h += `<div class="nivel">${t?`<span class="tema" style="--tc:${t.c}">${t.nom}</span>`:F(g.titulo)}</div>`;
     g.notas.forEach(n=> h += `<div class="nota-res${n.ojo?" ojo":""}">${n.t?`<h3>${n.ojo?"⚠️ ":""}${F(n.t)}</h3>`:""}${n.d?`<p>${F(n.d)}</p>`:""}${n.html||""}</div>`);
   });
+  if(window.EJEMPLOS) h += `<button class="btn mix" id="dinaej" style="margin-top:14px"><span class="nom">🐾 Ejemplos con Dina</span></button>`;
   app.innerHTML = h; window.scrollTo(0,0);
   $("#volver").onclick=menu;
+  if($("#dinaej")) $("#dinaej").onclick=()=>listaDina();
+}
+
+/* ---------- ejemplos animados (window.EJEMPLOS) ---------- */
+function listaDina(){
+  pararReloj(); P=null;
+  app.innerHTML = `<div class="cab-ej"><button class="redondo" id="volver" aria-label="Volver al menú">←</button><h2>Ejemplos con Dina</h2>${AA_BTN}</div>
+    <p class="ayuda" style="text-align:left;margin:4px 0 8px">Primero adiviná qué va a pasar. Después tocá ▶.</p>`
+    + window.EJEMPLOS.map((e,i)=>`<button class="ej-item" data-d="${i}"><span class="n">${i+1}</span><span class="t">${e.titulo}<br><small>${e.tema}</small></span><span class="st">›</span></button>`).join("");
+  window.scrollTo(0,0);
+  $("#volver").onclick=menu;
+  app.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>verDina(+b.dataset.d));
+}
+function verDina(n){
+  const e=window.EJEMPLOS[n], V=!!e.vertical, [x0,x1]=e.x;
+  const pos = s => 8 + 80*(s-x0)/(x1-x0);                    // % dentro del escenario
+  const carril = i => V ? "" : `bottom:${e.actores.length>1 ? [66,12][i] : 12}px`;
+  const figura = o => o.emoji ? `<span style="font-size:34px;line-height:1">${o.emoji}</span>` : `<img src="${A}${o.img}.webp" alt="${o.nom||""}" style="height:${o.img==="frutilla"?30:44}px;display:block">`;
+  const lugar = (s,i) => V ? `left:${i<0?70:40}%;bottom:${pos(s)}%;transform:translate(-50%,0)` : `left:${pos(s)}%;${i<0?"bottom:12px":carril(i)};transform:translateX(-50%)`;
+  const num = x => String(Math.round(x*10)/10).replace("-","−").replace(".",",");
+  const marcas = [0,.25,.5,.75,1].map(k=>{ const s=x0+(x1-x0)*k; return `<span style="position:absolute;white-space:nowrap;font-size:11px;font-weight:700;${V?`left:6px;bottom:${pos(s)}%`:`bottom:-18px;left:${pos(s)}%;transform:translateX(-50%)`}">${num(s)} m</span>`; }).join("");
+  app.innerHTML = `<div class="cab-ej"><button class="redondo" id="volver" aria-label="Volver a los ejemplos">←</button><h2>Ejemplos con Dina</h2>${AA_BTN}</div>
+  <div class="tarjeta"><h3 style="margin:0 0 6px">${e.titulo}</h3><p class="enun" style="margin-top:0">${F(e.historia)}</p>
+    <div id="esc" style="position:relative;height:${V?300:e.actores.length>1?140:90}px;margin:10px 0 24px;border-radius:14px;background:#e8f5ff;${V?"border-bottom:6px solid #7cc36b":"border-bottom:6px solid #7cc36b"};color:#4a2a3f">
+      ${marcas}<div id="huellas"></div>
+      ${(e.cosas||[]).map(c=>`<div style="position:absolute;${lugar(c.s,-1)}">${figura(c)}</div>`).join("")}
+      ${e.actores.map((a,i)=>`<div class="actor" style="position:absolute;z-index:2;${lugar(a.s(0),i)}">${figura(a)}</div>`).join("")}
+    </div>
+    <p id="datos" style="margin:0 0 8px;font-weight:700;line-height:1.6"></p>
+    <input id="rango" type="range" min="0" max="${e.T}" step="0.01" value="0" aria-label="Tiempo" style="width:100%">
+    <div class="chips"><button class="chip" id="play">▶ Ver</button><button class="chip" id="otra">↻ De nuevo</button></div>
+    <div class="papel" id="dice" style="margin-top:10px"></div>
+    <p class="enun">${F(e.formula)}</p>
+    <div class="nota-res ojo"><p>⚠️ ${F(e.ojo)}</p></div>
+    <button class="sig" id="sigue">${n+1<window.EJEMPLOS.length?"Siguiente ejemplo":"Volver a la lista"}</button></div>`;
+  window.scrollTo(0,0);
+  let t=0, andando=false, antes=0;
+  const caja=$("#esc"), actores=[...caja.querySelectorAll(".actor")];
+  const pintar=()=>{
+    let huellas="";
+    e.actores.forEach((a,i)=>{
+      const s=a.s(t), v=a.v(t);
+      actores[i].style[V?"bottom":"left"]=pos(s)+"%";
+      const im=actores[i].querySelector("img"); if(im && !V) im.style.transform = v<0 ? "scaleX(-1)" : "";
+      for(let k=0;k<=Math.floor(t+1e-6);k++) huellas+=`<i style="position:absolute;width:8px;height:8px;border-radius:50%;background:${i?"#d6336c":"#1c7ed6"};${V?`left:55%;bottom:${pos(a.s(k))}%`:`left:${pos(a.s(k))}%;bottom:${e.actores.length>1?[60,6][i]:4}px;margin-left:-4px`}"></i>`;
+    });
+    $("#huellas").innerHTML=huellas;
+    $("#datos").innerHTML=`⏱ t = ${num(t)} s<br>`+e.actores.map(a=>`${a.nom}: s = ${num(a.s(t))} m · v = ${num(a.v(t))} m/s`).join("<br>");
+    $("#dice").innerHTML=F(e.momentos.filter(m=>t>=m[0]-1e-6).pop()[1]);
+    $("#rango").value=t;
+  };
+  const parar=()=>{ andando=false; $("#play") && ($("#play").textContent="▶ Ver"); };
+  const paso=ahora=>{
+    if(!andando || !caja.isConnected) return;
+    t=Math.min(e.T, t+(ahora-antes)/1000/(e.lento||1)); antes=ahora; pintar();
+    if(t>=e.T) parar(); else requestAnimationFrame(paso);
+  };
+  $("#play").onclick=()=>{
+    if(andando) return parar();
+    if(t>=e.T) t=0;
+    andando=true; $("#play").textContent="⏸ Pausa"; antes=performance.now(); requestAnimationFrame(paso);
+  };
+  $("#otra").onclick=()=>{ parar(); t=0; pintar(); };
+  $("#rango").oninput=ev=>{ parar(); t=+ev.target.value; pintar(); };
+  $("#volver").onclick=()=>{ parar(); listaDina(); };
+  $("#sigue").onclick=()=>{ parar(); n+1<window.EJEMPLOS.length ? verDina(n+1) : listaDina(); };
+  pintar();
 }
 
 /* ---------- ejercicios fijos del material ----------
