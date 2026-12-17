@@ -1,8 +1,19 @@
 {
- "versionCode": 20,
- "version": "0.20",
- "apk": "kiut-temas-0.20.apk",
+ "versionCode": 21,
+ "version": "0.21",
+ "apk": "kiut-temas-0.21.apk",
  "novedades": [
+  {
+   "v": "0.21",
+   "fecha": "diciembre 2026",
+   "titulo": "Quince bordes",
+   "items": [
+    [
+     "🎄",
+     "Diez bordes navideños nuevos y los primeros cinco redibujados."
+    ]
+   ]
+  },
   {
    "v": "0.20",
    "fecha": "diciembre 2026",
