@@ -151,6 +151,7 @@ function menu(){
   <p class="ayuda">Mientras pensás, Dina baja hacia la torta. Si tocás la respuesta correcta, Sofi le echa agua y Dina se escapa.</p>
   <div class="lista">
    <button class="btn mix" data-modo="mix"><span class="nom">🎯 Prueba mezclada<small>${N_MIX} preguntas de todos los temas · empezá por esta</small></span><span class="der">${datos.mejor.mix!=null?"récord "+datos.mejor.mix+"/"+N_MIX:""}</span></button>`;
+  if(window.EJEMPLOS) h += `<button class="btn mix" id="dinaej"><span class="nom">🐾 Ejemplos con Dina<small>situaciones animadas para entender</small></span></button>`;
   for(const k in TEMAS){ const t=TEMAS[k], e=datos.est[k]||0;
     h += `<button class="btn" data-modo="${k}" style="background:${t.c};--s:${t.s}"><span class="nom">${t.nom}<small>${t.sub}</small></span><span class="der"><span class="frs">${fresas(e)}</span>${datos.mejor[k]!=null?"<br>récord "+datos.mejor[k]+"/8":""}</span></button>`; }
   const ultSim=(datos.simulacros||[]).slice(-1)[0];
@@ -159,7 +160,6 @@ function menu(){
     h += `<button class="btn ej" id="ejs"><span class="nom">✏️ ${M.ejercicios.titulo}<small>${M.ejercicios.sub}</small></span><span class="der">${bien}/${TIPOS.length} ✓</span></button>`; }
   if(M.material){ const its=M.material.grupos.flatMap(g=>g.items), n=its.filter(x=>datos.ej["mat-"+x.id]==="si").length;
     h += `<button class="btn tex" id="mat"><span class="nom">📝 ${M.material.titulo}<small>${M.material.sub}</small></span><span class="der">${n}/${its.length} ✓</span></button>`; }
-  if(window.EJEMPLOS) h += `<button class="btn mix" id="dinaej"><span class="nom">🐾 Ejemplos con Dina<small>situaciones animadas para entender</small></span></button>`;
   h += `<button class="btn res" id="res"><span class="nom">📖 Resumen<small>${M.resumenSub||"lo más importante del cuaderno"}</small></span></button>`;
   if(M.textos) h += `<button class="btn tex" id="tex"><span class="nom">📚 Textos para leer<small>${M.textosSub||"con guía, vocabulario y tus fotos"}</small></span></button>`;
   h += `</div>

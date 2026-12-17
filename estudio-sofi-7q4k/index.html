@@ -91,8 +91,9 @@ details>summary{cursor:pointer;font-weight:700;list-style-position:inside;paddin
   </section>
   <h2 class="titulo-sec">🚀 Curso de admisión</h2>
   <div class="materias" id="cpa"></div>
-  <a class="progreso" href="progreso/"><span class="ic">📈</span><span><h2>Mi progreso</h2><p id="resProg">Simulacros, temas y días de estudio</p></span><span class="fl">→</span></a>
-  <details class="cole"><summary>🎒 Mi colegio</summary><div class="materias" id="materias"></div></details>
+  <a class="progreso" href="progreso/"><span class="ic">📈</span><span><h2>Progreso del cursillo</h2><p id="resProg">Simulacros, temas y días de estudio</p></span><span class="fl">→</span></a>
+  <details class="cole"><summary>🎒 Mi colegio</summary><div class="materias" id="materias"></div>
+    <div class="chips"><a class="chip" href="progreso/#colegio">📈 Progreso del colegio</a></div></details>
   <div class="chips" id="chips"></div>
   <p class="ayuda" id="ayudaInst" hidden></p>
   <p class="pie">Dibujos de Sofía · Kiut Studio</p>
@@ -119,7 +120,7 @@ function pintarMaterias(){
   f = MATERIAS.map(m=>m.clave&&leer(m.clave)).find(d=>d&&d.nombre);
   if(f && f.nombre) document.getElementById("hola").textContent = `¡Hola, ${f.nombre}!`;
   // racha de días seguidos estudiando (cualquier materia)
-  const dias = new Set(); MATERIAS.forEach(m=>{ const d=m.clave&&leer(m.clave); if(d&&d.dias) Object.keys(d.dias).forEach(k=>dias.add(k)); });
+  const dias = new Set(); MATERIAS.filter(m=>m.grupo==="cpa").forEach(m=>{ const d=m.clave&&leer(m.clave); if(d&&d.dias) Object.keys(d.dias).forEach(k=>dias.add(k)); });
   let racha=0; const x=new Date(); const k=()=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
   if(!dias.has(k())) x.setDate(x.getDate()-1);
   while(dias.has(k())){ racha++; x.setDate(x.getDate()-1); }

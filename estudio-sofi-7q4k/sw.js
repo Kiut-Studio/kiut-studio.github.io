@@ -1,7 +1,7 @@
 // Dina Estudia — copia sin conexión del hub y de todas sus materias.
 // Solo maneja esta carpeta y sus propias cachés (el sitio lo comparten varios juegos).
 // Subir el número con cada versión.
-const C = 'dina-estudia-v18';
+const C = 'dina-estudia-v19';
 const BASE = [
   './', './index.html', './manifest.json', './icon-192.png', './icon-512.png',
   './fisica-1/', './fisica-1/index.html', './fisica-1/config.js',
@@ -19,7 +19,7 @@ const BASE = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(C).then(c => c.addAll(BASE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(C).then(c => c.addAll(BASE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -38,7 +38,7 @@ self.addEventListener('fetch', e => {
   const guardar = res => { if (res && res.ok) { const cp = res.clone(); caches.open(C).then(c => c.put(r, cp)); } return res; };
   // Páginas y código: primero internet (siempre la última versión); sin internet, la copia.
   if (r.mode === 'navigate' || u.pathname.endsWith('.html') || u.pathname.endsWith('.js') || u.pathname.endsWith('.css') || u.pathname.endsWith('/')) {
-    e.respondWith(fetch(r).then(guardar).catch(() => caches.match(r).then(x => x || caches.match('./index.html'))));
+    e.respondWith(fetch(r.url, { cache: 'no-cache' }).then(guardar).catch(() => caches.match(r).then(x => x || caches.match('./index.html'))));
     return;
   }
   // Dibujos y letras: primero la copia.

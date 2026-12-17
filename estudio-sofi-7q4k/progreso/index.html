@@ -107,7 +107,6 @@ body.ver a.btn,body.ver a.redondo,body.ver #guardar{display:none}
 <main class="app" id="app">
   <div class="top"><a class="redondo" href="../" aria-label="Volver a las materias">🏠</a><h1>Mi progreso</h1></div>
   <p class="nube" id="nube"></p>
-  <div class="materias" id="grupos" role="group" aria-label="Etapa"></div>
   <section class="card" id="general"></section>
   <div class="materias" id="mats" role="group" aria-label="Materia"></div>
   <div id="materia" style="display:flex;flex-direction:column;gap:14px"></div>
@@ -128,7 +127,7 @@ body.ver a.btn,body.ver a.redondo,body.ver #guardar{display:none}
 const TODAS = window.DINA_MATERIAS.filter(m=>m.clave);
 const VER = !!window.SOLO_VER;                 // vista para acompañar: muestra la nube y nunca escribe
 const desde = TODAS.find(m=>m.clave===location.hash.slice(1));
-let grupo = desde && desde.grupo!=="cpa" ? "colegio" : "cpa";
+const grupo = !VER && (location.hash==="#colegio" || (desde && desde.grupo!=="cpa")) ? "colegio" : "cpa";   // cada etapa en su propia pantalla
 let MATS = TODAS, remoto = {};
 const delGrupo = () => TODAS.filter(m=>(m.grupo==="cpa") === (grupo==="cpa"));
 const leer = k => { try{ return JSON.parse(localStorage.getItem(k)||"null"); }catch(_){ return null; } };
@@ -162,10 +161,6 @@ const colorNota = p => p>=80?"var(--bien)":p>=60?"var(--medio)":"var(--mal)";
 /* ---------- datos ---------- */
 let todo = {};
 function cargar(){ todo = {}; MATS = delGrupo(); MATS.forEach(m=>{ const d = VER ? remoto[m.clave] : leer(m.clave); if(d) todo[m.clave]=d; }); }
-function grupos(){
-  $("grupos").innerHTML=[["cpa","🎓 Cursillo de admisión"],["colegio","🏫 Colegio"]].map(([k,n])=>`<button class="mat" data-g="${k}" aria-pressed="${grupo===k}" style="--c:var(--tinta);--s:#2a1522">${n}</button>`).join("");
-  $("grupos").querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ grupo=b.dataset.g; actual=null; history.replaceState(null,"",location.pathname+location.search); cargar(); pintarTodo(); });
-}
 function diasTodos(){ const r={}; for(const k in todo) for(const d in (todo[k].dias||{})) r[d]=(r[d]||0)+todo[k].dias[d]; return r; }
 function racha(dias){ let n=0; const x=new Date(); if(!dias[clave(x)]) x.setDate(x.getDate()-1); while(dias[clave(x)]){ n++; x.setDate(x.getDate()-1); } return n; }
 function respondidas(d){ let b=0,m=0; for(const id in (d.vistas||{})){ b+=d.vistas[id].bien||0; m+=d.vistas[id].mal||0; } return {b,m,n:b+m}; }
@@ -367,7 +362,7 @@ function simulacro(s, temas, abierto){
 }
 
 function pintarTodo(){
-  grupos(); general(); mats(); materia();
+  general(); mats(); materia();
   if(VER){                                      // los textos, en tercera persona
     const cambios=[["Todavía no hiciste ningún simulacro","Sofi todavía no hizo ningún simulacro"],["Todavía no respondiste","Sofi todavía no respondió"],
       ["Las que más te cuestan:","Las que más le cuestan:"],["Las que fallaste:","Las que falló:"],["Elegiste:","Eligió:"],["Cómo te va por tema","Cómo le va por tema"],
@@ -458,6 +453,8 @@ $("restaurar").onclick=()=>$("archivo").click();
 $("archivo").onchange=e=>{ const f=e.target.files[0]; if(f) recuperar(f); e.target.value=""; };
 
 if(VER){ document.body.classList.add("ver"); document.title="Progreso de Sofi"; document.querySelector("h1").textContent="Progreso de Sofi"; }
+else document.querySelector("h1").textContent = grupo==="cpa" ? "Mi cursillo" : "Mi colegio";
+addEventListener("hashchange",()=>location.reload());
 cargar(); pintarTodo(); pintarNube(); sincronizar();
 addEventListener("pageshow",e=>{ if(e.persisted){ cargar(); pintarTodo(); } });
 if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("../sw.js",{scope:"../"}).catch(()=>{}));
