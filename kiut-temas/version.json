@@ -1,8 +1,19 @@
 {
- "versionCode": 19,
- "version": "0.19",
- "apk": "kiut-temas-0.19.apk",
+ "versionCode": 20,
+ "version": "0.20",
+ "apk": "kiut-temas-0.20.apk",
  "novedades": [
+  {
+   "v": "0.20",
+   "fecha": "diciembre 2026",
+   "titulo": "Bordes dibujados",
+   "items": [
+    [
+     "🎄",
+     "Los bordes navideños ahora tienen trazo a mano."
+    ]
+   ]
+  },
   {
    "v": "0.19",
    "fecha": "diciembre 2026",
