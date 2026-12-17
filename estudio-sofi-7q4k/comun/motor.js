@@ -427,21 +427,39 @@ function verDina(n){
   const rango = gr ? gr.items[0].n+" al "+gr.items[gr.items.length-1].n : "";
   const num = x => String(Math.round(x*10)/10).replace("-","−").replace(".",",");
   const marcas = [0,.25,.5,.75,1].map(k=>{ const s=x0+(x1-x0)*k; return `<span style="position:absolute;white-space:nowrap;font-size:11px;font-weight:700;${V?`left:6px;bottom:${pos(s)}%`:`bottom:-18px;left:${pos(s)}%;transform:translateX(-50%)`}">${num(s)} m</span>`; }).join("");
+  const P2=!!e.plano;                                        // vista desde arriba (arroyo)
+  const enY = y => 6 + 68*y/20;
+  // gráficos s-t y v-t: los mismos s(t) y v(t) de la animación
+  const COL=["#1c7ed6","#d6336c"];
+  const grafico=(cual,nombre,uni)=>{
+    const N=240, W=300, H=112, ts=[...Array(N+1).keys()].map(i=>e.T*i/N);
+    const vals=e.actores.flatMap(a=>ts.map(t=>a[cual](t))), lo=Math.min(0,...vals), hi=Math.max(0,...vals), r=(hi-lo)||1;
+    const X=t=>34+(W-44)*t/e.T, Y=v=>10+(H-30)*(hi-v)/r;
+    const linea=(a,hasta)=>{ let d="", ant=null; ts.filter(t=>t<=hasta+1e-9).concat(hasta).forEach(t=>{ const v=a[cual](t); d+=(ant===null||Math.abs(v-ant)>r/6?"M":"L")+X(t).toFixed(1)+" "+Y(v).toFixed(1); ant=v; }); return d; };
+    const tx=(x,y,s,an)=>`<text x="${x}" y="${y}" font-size="11" font-weight="700" text-anchor="${an}" fill="#4a2a3f">${s}</text>`;
+    return {cual, html:`<svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block;background:#fff;border-radius:12px;margin-bottom:6px" role="img" aria-label="Gráfico ${nombre}">
+      <line x1="34" y1="${Y(0)}" x2="${W-8}" y2="${Y(0)}" stroke="#4a2a3f" stroke-width="1"/><line x1="34" y1="8" x2="34" y2="${H-18}" stroke="#4a2a3f" stroke-width="1"/>
+      ${tx(30,Y(hi)+4,num(hi),"end")}${lo<0?tx(30,Y(lo)+4,num(lo),"end"):""}${tx(30,Y(0)+4,"0","end")}${tx(W-8,H-4,num(e.T)+" s","end")}${tx(40,H-4,nombre+" ("+uni+")","start")}
+      ${e.actores.map((a,i)=>`<path data-l="${i}" fill="none" stroke="${COL[i]}" stroke-width="3" stroke-linecap="round"/><circle data-p="${i}" r="4" fill="${COL[i]}"/>`).join("")}</svg>`,
+      pintar(svg,t){ e.actores.forEach((a,i)=>{ svg.querySelector(`[data-l="${i}"]`).setAttribute("d",linea(a,t)); const p=svg.querySelector(`[data-p="${i}"]`); p.setAttribute("cx",X(t)); p.setAttribute("cy",Y(a[cual](t))); }); }};
+  };
+  const graficos = P2 ? [] : [grafico("s","s - t","m"), grafico("v","v - t","m/s")];
   app.innerHTML = `<div class="cab-ej"><button class="redondo" id="volver" aria-label="Volver a los ejemplos">←</button><h2>Ejemplos con Dina</h2>${AA_BTN}</div>
   <div class="tarjeta"><h3 style="margin:0 0 6px">${e.titulo}</h3><p class="enun" style="margin-top:0">${F(e.historia)}</p>
-    <div id="esc" style="position:relative;height:${V?300:e.actores.length>1?140:90}px;margin:10px 0 24px;border-radius:14px;background:#e8f5ff;${V?"border-bottom:6px solid #7cc36b":"border-bottom:6px solid #7cc36b"};color:#4a2a3f">
+    <div id="esc" style="position:relative;height:${V?300:P2?220:e.actores.length>1?140:90}px;margin:10px 0 24px;border-radius:14px;background:${P2?"#bfe4ff":"#e8f5ff"};${V?"border-bottom:6px solid #7cc36b":"border-bottom:6px solid #7cc36b"};color:#4a2a3f">
       ${marcas}<div id="huellas"></div>
-      ${(e.cosas||[]).map(c=>`<div data-cosa="${c.img||""}" style="position:absolute;width:max-content;${lugar(c.s,-1)}">${figura(c)}</div>`).join("")}
+      ${(e.cosas||[]).map(c=>`<div data-cosa="${c.img||""}" style="position:absolute;width:max-content;${P2?`left:${pos(c.s)}%;bottom:${enY(c.y)}%;transform:translateX(-50%)`:lugar(c.s,-1)}">${figura(c)}</div>`).join("")}
       ${e.actores.map((a,i)=>`<div class="actor" style="position:absolute;width:max-content;z-index:2;${lugar(a.s(0),i)}">${figura(a)}</div>`).join("")}
     </div>
+    ${graficos.length?`<p class="ayuda" style="text-align:left;margin:0 0 4px">📈 El gráfico se dibuja mientras se mueve</p>`+graficos.map(g=>g.html).join(""):""}
     <p id="datos" style="margin:0 0 8px;font-weight:700;line-height:1.6"></p>
     <input id="rango" type="range" min="0" max="${e.T}" step="0.01" value="0" aria-label="Tiempo" style="width:100%">
     <div class="chips"><button class="chip" id="play">▶ Ver</button><button class="chip" id="otra">↻ De nuevo</button></div>
     <div class="papel" id="dice" style="margin-top:10px"></div>
     <p class="enun">${F(e.formula)}</p>
     <div class="nota-res ojo"><p>⚠️ ${F(e.ojo)}</p></div>
-    <p class="enun" style="margin-bottom:4px">📚 Tema: <b>${TEMAS[e.k].nom}</b> · ${e.tema}${rango?`<br>En el libro: ejercicios ${rango}`:""}</p>
-    <div class="chips"><button class="chip" id="practica">🎯 Practicar este tema</button>${rango?`<button class="chip" id="libro">📝 Ver ejercicios</button>`:""}</div>
+    <p class="enun" style="margin-bottom:4px">📚 Tema: ${e.k?`<b>${TEMAS[e.k].nom}</b> · `:""}${e.tema}${rango?`<br>En el libro: ejercicios ${rango}`:""}</p>
+    <div class="chips">${e.k?`<button class="chip" id="practica">🎯 Practicar este tema</button>`:""}${rango?`<button class="chip" id="libro">📝 Ver ejercicios</button>`:""}</div>
     <button class="sig" id="sigue">${n+1<window.EJEMPLOS.length?"Siguiente ejemplo":"Volver a la lista"}</button></div>`;
   window.scrollTo(0,0);
   let t=0, andando=false, antes=0;
@@ -451,13 +469,16 @@ function verDina(n){
     e.actores.forEach((a,i)=>{
       const s=a.s(t), v=a.v(t);
       actores[i].style[V?"bottom":"left"]=pos(s)+"%";
+      if(P2) actores[i].style.bottom=enY(4*t)+"%";
       const im=actores[i].querySelector("img"); if(im && !V) im.style.transform = v<0 ? "scaleX(-1)" : "";
       if(e.come && im && a.nom==="Dina"){ const come = t>=e.T; im.src = A+(come && e.come==="torta" ? "dina" : a.img)+".webp"; im.style.height = come && e.come==="torta" ? "70px" : "44px";
         const premio=caja.querySelector(`[data-cosa="${e.come}"]`); if(premio) premio.style.visibility = come ? "hidden" : ""; }
-      for(let k=0;k<=Math.floor(t+1e-6);k++) huellas+=`<i style="position:absolute;width:8px;height:8px;border-radius:50%;background:${i?"#d6336c":"#1c7ed6"};${V?`left:55%;bottom:${pos(a.s(k))}%`:`left:${pos(a.s(k))}%;bottom:${e.actores.length>1?[60,6][i]:4}px;margin-left:-4px`}"></i>`;
+      for(let k=0;k<=Math.floor(t+1e-6);k++) huellas+=`<i style="position:absolute;width:8px;height:8px;border-radius:50%;background:${i?"#d6336c":"#1c7ed6"};${P2?`left:${pos(a.s(k))}%;bottom:${enY(4*k)}%;margin-left:-4px`:V?`left:55%;bottom:${pos(a.s(k))}%`:`left:${pos(a.s(k))}%;bottom:${e.actores.length>1?[60,6][i]:4}px;margin-left:-4px`}"></i>`;
     });
-    $("#huellas").innerHTML=huellas;
-    $("#datos").innerHTML=`⏱ t = ${num(t)} s<br>`+e.actores.map(a=>`${a.nom}: s = ${num(a.s(t))} m · v = ${num(a.v(t))} m/s`).join("<br>");
+    $("#huellas").innerHTML=huellas + (e.duerme && t<e.duerme ? `<span style="position:absolute;left:14%;bottom:45px;font-size:24px">💤</span>` : "");
+    caja.parentNode.querySelectorAll("svg[role=img]").forEach((svg,j)=>graficos[j].pintar(svg,t));
+    $("#datos").innerHTML=`⏱ t = ${num(t)} s<br>`+(P2 ? `Cruzó: ${num(4*t)} m · La corriente la llevó: ${num(3*t)} m<br>Recorrió: ${num(5*t)} m a 5 m/s`
+      : e.actores.map(a=>`${a.nom}: s = ${num(a.s(t))} m · v = ${num(a.v(t))} m/s`).join("<br>"));
     $("#dice").innerHTML=F(e.momentos.filter(m=>t>=m[0]-1e-6).pop()[1]);
     $("#rango").value=t;
   };
@@ -475,7 +496,7 @@ function verDina(n){
   $("#otra").onclick=()=>{ parar(); t=0; pintar(); };
   $("#rango").oninput=ev=>{ parar(); t=+ev.target.value; pintar(); };
   $("#volver").onclick=()=>{ parar(); listaDina(); };
-  $("#practica").onclick=()=>{ parar(); audio(); empezar(e.k); };
+  if($("#practica")) $("#practica").onclick=()=>{ parar(); audio(); empezar(e.k); };
   if($("#libro")) $("#libro").onclick=()=>{ parar(); listaMaterial(0);
     const t=[...app.querySelectorAll(".nivel")].find(x=>x.textContent.startsWith(e.g)); if(t) t.scrollIntoView(); };
   $("#sigue").onclick=()=>{ parar(); n+1<window.EJEMPLOS.length ? verDina(n+1) : listaDina(); };

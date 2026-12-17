@@ -82,6 +82,24 @@ window.EJEMPLOS=[
  formula:"v² = v₀² + 2aΔs\n0 = 36 + 18a → a = −2 m/s²", T:3, lento:1.2, x:[0,9], cosas:[{img:"torta",s:9}], come:"torta",
  actores:[act(DINA,t=>6*t-t*t,t=>6-2*t)],
  momentos:[[0,"No te dan el tiempo. ¿Qué fórmula usás?"],[1,"Va frenando: ya solo queda v = 4 m/s."],[3,"v = 0 justo en la torta. ¡Ñam!"]],
- ojo:"Si no hay tiempo en el problema, pensá en Torricelli."}
+ ojo:"Si no hay tiempo en el problema, pensá en Torricelli."},
+{id:"siesta", k:"k3", g:"Gráficos de velocidad", titulo:"😴 La siesta", tema:"Leer el gráfico v-t",
+ historia:"Dina duerme 3 s. Huele comida, acelera durante 2 s hasta 4 m/s y sigue así 3 s más.",
+ formula:"Δs = área bajo el gráfico v-t\nΔs = 4 + 12 = 16 m", T:8, lento:1, x:[0,16], duerme:3, cosas:[{img:"pancito",s:16}], come:"pancito",
+ actores:[act(DINA,t=>t<=3?0:t<=5?(t-3)*(t-3):4+4*(t-5),t=>t<=3?0:t<=5?2*(t-3):4)],
+ momentos:[[0,"Mirá el gráfico v-t: ¿qué dibujo va a hacer mientras duerme?"],[1,"Duerme: v = 0, la línea va pegada al eje."],[3,"Acelera: la línea del v-t sube derecho."],[5,"v constante: línea horizontal."],[8,"Triángulo (2 × 4 ÷ 2 = 4) más rectángulo (3 × 4 = 12): 16 m."]],
+ ojo:"En el v-t, el área es el desplazamiento y la inclinación es la aceleración."},
+{id:"dos", k:"k4", g:"Gráficos de posición", titulo:"🤔 ¿Cuál pancito?", tema:"Cambio de sentido en los gráficos",
+ historia:"Dina está entre dos pancitos. Sale hacia el de la derecha a 8 m/s, pero duda, frena y vuelve por el otro.",
+ formula:"v = 8 − 4t\ns = 10 + 8t − 2t²", T:5, lento:1.3, x:[0,20], cosas:[{img:"pancito",s:0},{img:"pancito",s:20}],
+ actores:[act(DINA,t=>10+8*t-2*t*t,t=>8-4*t)],
+ momentos:[[0,"¿Cómo va a ser el gráfico s-t: una recta o una curva?"],[2,"v = 0 en s = 18 m: es el punto más alto del s-t."],[2.1,"Ahora vuelve: el s-t baja y la velocidad es negativa."],[5,"Llegó al pancito de la izquierda: s = 0. La aceleración fue siempre −4 m/s²."]],
+ ojo:"El punto más alto o más bajo de la parábola s-t es donde v = 0."},
+{id:"arroyo", g:"—", titulo:"🛶 La torta está del otro lado", tema:"Adelanto de vectores: composición de movimientos", plano:true,
+ historia:"Dina rema derecho hacia la otra orilla a 4 m/s. El arroyo mide 20 m y la corriente la arrastra a 3 m/s.",
+ formula:"v² = 3² + 4² → v = 5 m/s\nt = [[20::4]] = 5 s", T:5, lento:1.2, x:[0,20], cosas:[{img:"torta",s:15,y:20}], come:"torta",
+ actores:[act(DINA,t=>3*t,()=>3)],
+ momentos:[[0,"Si rema derecho, ¿llega justo enfrente?"],[2.5,"Avanza 10 m hacia la otra orilla y la corriente ya la corrió 7,5 m."],[5,"Llega 15 m más abajo, donde estaba la torta. Recorrió 25 m."]],
+ ojo:"La corriente no cambia el tiempo de cruce: ese depende solo de la velocidad hacia la otra orilla."}
 ];
 })();
