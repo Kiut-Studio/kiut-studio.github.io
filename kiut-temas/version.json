@@ -1,8 +1,19 @@
 {
- "versionCode": 17,
- "version": "0.17",
- "apk": "kiut-temas-0.17.apk",
+ "versionCode": 18,
+ "version": "0.18",
+ "apk": "kiut-temas-0.18.apk",
  "novedades": [
+  {
+   "v": "0.18",
+   "fecha": "diciembre 2026",
+   "titulo": "Tu bola de nieve",
+   "items": [
+    [
+     "🔮",
+     "Elegí quiénes van dentro de la bola de nieve, con su gorrito y sus nombres."
+    ]
+   ]
+  },
   {
    "v": "0.17",
    "fecha": "diciembre 2026",
