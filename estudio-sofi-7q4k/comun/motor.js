@@ -412,19 +412,19 @@ function listaMaterial(y){
   const its=[];
   M.material.grupos.forEach(g=>{ h+=`<div class="nivel">${F(g.titulo)}</div>`;
     g.items.forEach(x=>{ const st=datos.ej["mat-"+x.id];
-      h+=`<button class="ej-item" data-i="${its.length}"><span class="n">${its.length+1}</span><span class="t">${F(x.q.split("\n")[0])}</span><span class="st">${st?ICONO[st]:"›"}</span></button>`; its.push(x); }); });
+      h+=`<button class="ej-item" data-i="${its.length}"><span class="n">${x.n||its.length+1}</span><span class="t">${F(x.q.split("\n")[0])}</span><span class="st">${st?ICONO[st]:"›"}</span></button>`; its.push(x); }); });
   app.innerHTML = h; window.scrollTo(0,y||0);
   $("#volver").onclick=menu;
   app.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>verMaterial(its[+b.dataset.i], window.scrollY));
 }
 function verMaterial(x,y){
   app.innerHTML = `<div class="cab-ej"><button class="redondo" id="volver" aria-label="Volver a la lista">←</button><h2>${M.material.titulo}</h2>${AA_BTN}</div>
-    <div class="tarjeta"><p class="enun" style="margin-top:0">${F(x.q)}</p><div class="papel">📝 Resolvé en el cuaderno.</div>
+    <div class="tarjeta"><p class="enun" style="margin-top:0">${F(x.q)}</p>${x.fig||""}<div class="papel">📝 Resolvé en el cuaderno.</div>
       <div class="pasos" id="pasos"></div><button class="sig" id="mas">Ver la respuesta</button><div id="fin"></div></div>`;
   window.scrollTo(0,0);
   $("#volver").onclick=()=>listaMaterial(y);
   $("#mas").onclick=()=>{
-    $("#pasos").innerHTML=`<div class="paso final"><b>Respuesta</b>${F(x.r)}</div>`; $("#mas").hidden=true;
+    $("#pasos").innerHTML=`<div class="paso final"><b>Respuesta</b>${F(x.r)}${x.rfig||""}</div>`; $("#mas").hidden=true;
     $("#fin").innerHTML=`<p class="preg" style="font-size:17px">¿Pudiste resolver?</p><div class="tal">
       <button data-r="si">✅ Sí</button><button data-r="masomenos">🟡 Más o menos</button><button data-r="no">❌ No</button></div>`;
     $("#fin").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{

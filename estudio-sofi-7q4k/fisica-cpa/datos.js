@@ -1,5 +1,5 @@
 /* Dina Física — Curso preparatorio de admisión, Física: Cinemática escalar (MU y MUV).
-   Material: ejercicios que el profe resolvió en la pizarra y los problemas 21 a 30 del libro (Bonjorno, Física, Mecánica: Cinemática escalar).
+   Material: ejercicios que el profe resolvió en la pizarra y los problemas 5 a 110 del libro (ver libro.js) (Bonjorno, Física, Mecánica: Cinemática escalar).
    La primera opción de cada pregunta es la correcta. Datos para ../comun/motor.js. */
 (function(){
 "use strict";
@@ -261,6 +261,17 @@ const material = [
       "Primero pasá a m/s: 72 ÷ 3,6 = 20 m/s.\nAl final está detenido: v = 0. Torricelli: v² = v₀² + 2aΔs\n0 = 20² + 2 × a × 50 → 0 = 400 + 100a → a = −4 m/s²\nEl signo menos indica que frena (aceleración contraria a la velocidad)."]])
 ];
 
+/* Une estos ejercicios con los de libro.js, por tema y en orden de número */
+function unir(){
+  const conNum = x => Object.assign({n:+x.id.slice(1)}, x);
+  const todos = [...material, ...(window.LIBRO||[])];
+  const temas = [["Velocidad media",5,20],["Movimiento uniforme",21,30],["Gráficos del movimiento uniforme",31,41],
+    ["Velocidad y aceleración",42,53],["Movimiento variado",54,72],["Gráficos de velocidad",73,82],
+    ["Gráficos de posición y aceleración",83,90],["Lanzamiento vertical y caída libre",91,110]];
+  const its = todos.flatMap(g=>g.items).map(conNum).sort((a,b)=>a.n-b.n);
+  return temas.map(([titulo,a,b])=>({titulo, items:its.filter(x=>x.n>=a && x.n<=b)}));
+}
+
 /* =====================  MATERIA  ===================== */
 const q = (id,b,s,preg,o,e) => ({id,b,s,q:preg,o,e});
 const S1="Posición y velocidad", S2="Movimiento uniforme (MU)", S3="Movimiento uniformemente variado (MUV)", S4="Acelerado, retardado y cambio de sentido";
@@ -351,7 +362,7 @@ q("c12","k4",S4,"¿Qué NO alcanza para saber si un movimiento es acelerado o re
       {t:"Ejemplo: v = 40 − 10t", d:"t = 2 s: v = 20 y a = −10 → retardado.\nt = 4 s: v = 0 → cambia de sentido.\nt = 6 s: v = −20 y a = −10 → acelerado."},
       {t:"Ojo", ojo:true, d:"Una aceleración negativa no siempre frena: si v también es negativa, el movimiento es acelerado."}]}
   ],
-  material:{titulo:"Ejercicios del libro", sub:"los del profe y más, con respuestas", grupos:material},
+  material:{titulo:"Ejercicios del libro", sub:"cinemática: del 5 al 110, con respuestas", grupos:unir()},
   ejercicios:{titulo:"Practicar", sub:"con números nuevos, paso a paso",
     ayuda:"Primero resolvé en el cuaderno. Después mirá la solución y marcá cómo te fue.",
     aMedias:"el camino estaba bien pero hubo un error de cuenta o de signo.",
