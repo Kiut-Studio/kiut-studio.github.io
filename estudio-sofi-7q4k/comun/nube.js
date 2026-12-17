@@ -43,6 +43,8 @@ function unir(a, b){
   r.hist = porFecha(a.hist, b.hist, 400);
   r.ejHist = porFecha(a.ejHist, b.ejHist, 300);
   r.dias = mayor(a.dias, b.dias);
+  if(a.clase || b.clase){ r.clase = Object.assign({}, b.clase);          // en cada tema gana la marca más nueva
+    for(const k in a.clase) if(!r.clase[k] || a.clase[k].f >= r.clase[k].f) r.clase[k] = a.clase[k]; }
   if((!a.nombre || a.nombre==="Sofi") && b.nombre) r.nombre = b.nombre;
   r.cola = a.cola || [];
   r.act = Math.max(a.act||0, b.act||0);

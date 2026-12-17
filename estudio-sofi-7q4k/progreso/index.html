@@ -255,11 +255,14 @@ function materia(){
   if(m.avance){
     const a=m.avance, marcados=Object.keys(d.ej||{});
     const filas=[["Preguntas respondidas alguna vez", Object.keys(d.vistas||{}).length, a.preguntas],
-      ["Ejercicios de la clase hechos", marcados.filter(k=>k.startsWith("mat-")).length, a.material],
+      [m.carpeta==="fisica-cpa/"?"Ejercicios del libro hechos":"Ejercicios de la clase hechos", marcados.filter(k=>k.startsWith("mat-")).length, a.material],
       ["Tipos de práctica probados", marcados.filter(k=>!k.startsWith("mat-")).length, a.tipos]].map(([t,n,tot])=>[t,Math.min(n,tot),tot]);
     const total=Math.round(100*filas.reduce((s,f)=>s+f[1]/f[2],0)/filas.length);
     h += `<section class="card" id="avance"><h2>📚 Avance: ${esc(a.nom)} <small>${total}%</small></h2>` + filas.map(([t,n,tot])=>
-      `<div class="fila" style="--tc:${m.c}"><span>${t}</span><span>${n}/${tot}</span><div class="barra"><i style="width:${100*n/tot}%"></i></div></div>`).join("") + `</section>`;
+      `<div class="fila" style="--tc:${m.c}"><span>${t}</span><span>${n}/${tot}</span><div class="barra"><i style="width:${100*n/tot}%"></i></div></div>`).join("");
+    const enClase=Object.entries(d.clase||{}).filter(([,x])=>x.v).map(([k])=>esc(k));
+    if(enClase.length) h += `<p class="sub" style="margin-top:10px"><b>Ya dado en clase:</b> ${enClase.join(" · ")}</p>`;
+    h += `</section>`;
   }
 
   /* puntos débiles: pocos aciertos, o bastante más lento que su promedio */

@@ -410,12 +410,22 @@ function listaMaterial(y){
   let h = `<div class="cab-ej"><button class="redondo" id="volver" aria-label="Volver al menú">←</button><h2>${M.material.titulo}</h2>${AA_BTN}</div>
     <p class="ayuda" style="text-align:left;margin:4px 0 0">Primero resolvé en el cuaderno. Después mirá la respuesta.</p>`;
   const its=[];
-  M.material.grupos.forEach(g=>{ h+=`<div class="nivel">${F(g.titulo)}</div>`;
+  // temas que ya se dieron en clase (datos.clase[titulo] = {v, f}): van primero
+  const visto = g => !!(M.material.marcarClase && datos.clase && datos.clase[g.titulo] && datos.clase[g.titulo].v);
+  const grupos = [...M.material.grupos].sort((a,b)=>visto(b)-visto(a));
+  grupos.forEach(g=>{ h+=`<div class="nivel">${F(g.titulo)}</div>`;
+    if(M.material.marcarClase) h+=`<button class="chip" data-clase="${M.material.grupos.indexOf(g)}" aria-pressed="${visto(g)}" style="margin-bottom:8px">${visto(g)?"✓ Ya lo dimos en clase":"Ya lo dimos en clase"}</button>`;
     g.items.forEach(x=>{ const st=datos.ej["mat-"+x.id];
       h+=`<button class="ej-item" data-i="${its.length}"><span class="n">${x.n||its.length+1}</span><span class="t">${F(x.q.split("\n")[0])}</span><span class="st">${st?ICONO[st]:"›"}</span></button>`; its.push(x); }); });
   app.innerHTML = h; window.scrollTo(0,y||0);
   $("#volver").onclick=menu;
   app.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>verMaterial(its[+b.dataset.i], window.scrollY));
+  app.querySelectorAll("[data-clase]").forEach(b=>b.onclick=()=>{
+    const g=M.material.grupos[+b.dataset.clase], v=!visto(g);
+    datos.clase=Object.assign({}, datos.clase, {[g.titulo]:{v, f:Date.now()}}); guardar(true);
+    listaMaterial(0);
+    const nuevo=app.querySelector(`[data-clase="${b.dataset.clase}"]`); if(nuevo) nuevo.scrollIntoView({block:"center"});
+  });
 }
 function verMaterial(x,y){
   app.innerHTML = `<div class="cab-ej"><button class="redondo" id="volver" aria-label="Volver a la lista">←</button><h2>${M.material.titulo}</h2>${AA_BTN}</div>

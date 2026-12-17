@@ -362,7 +362,7 @@ q("c12","k4",S4,"¿Qué NO alcanza para saber si un movimiento es acelerado o re
       {t:"Ejemplo: v = 40 − 10t", d:"t = 2 s: v = 20 y a = −10 → retardado.\nt = 4 s: v = 0 → cambia de sentido.\nt = 6 s: v = −20 y a = −10 → acelerado."},
       {t:"Ojo", ojo:true, d:"Una aceleración negativa no siempre frena: si v también es negativa, el movimiento es acelerado."}]}
   ],
-  material:{titulo:"Ejercicios del libro", sub:"cinemática: del 5 al 110, con respuestas", grupos:unir()},
+  material:{titulo:"Ejercicios del libro", sub:"cinemática: del 5 al 110, con respuestas", grupos:unir(), marcarClase:true},
   ejercicios:{titulo:"Practicar", sub:"con números nuevos, paso a paso",
     ayuda:"Primero resolvé en el cuaderno. Después mirá la solución y marcá cómo te fue.",
     aMedias:"el camino estaba bien pero hubo un error de cuenta o de signo.",
